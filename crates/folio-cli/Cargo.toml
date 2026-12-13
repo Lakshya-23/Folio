@@ -1,0 +1,28 @@
+[package]
+name = "folio-cli"
+description = "Folio: the `folio` command-line binary"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "folio"
+path = "src/main.rs"
+
+[dependencies]
+folio-core.workspace = true
+folio-llm.workspace = true
+folio-obs.workspace = true
+folio-graph.workspace = true
+folio-derive.workspace = true
+folio-agents.workspace = true
+folio-api.workspace = true
+folio-context.workspace = true
+folio-mcp.workspace = true
+serde.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+tracing.workspace = true

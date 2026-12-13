@@ -1,0 +1,199 @@
+{
+  "model": "gemini/gemini-3.5-flash",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You extract structured memory from a stream of events for a fact graph.\n\nReturn JSON with three arrays:\n- \"entities\": things facts are about: {\"name\", \"type\"} (type in PascalCase, e.g. Reservation, Person, Vendor).\n- \"facts\": atomic changes, one per statement:\n  {\"event\": <index of the event>, \"op\": \"assert\" | \"retract\", \"subject\", \"subject_type\", \"predicate\",\n   \"object\" (string, optional), \"value_num\" (number, optional), \"functional\" (bool)}\n  * predicate: short snake_case verb phrase (has_room, status, costs, assigned_to, located_in).\n  * functional=true when the subject holds ONE value for the predicate at a time (status, location, owner,\n    price); a new value replaces the old. functional=false for multi-valued relations (has_room, attendee).\n  * Use \"retract\" when an event removes/cancels/undoes something stated before: give the same subject,\n    predicate and object as the original fact (object may be omitted to retract all values).\n  * Put amounts/quantities in value_num (no units); keep identifiers in object.\n  * Money that changed hands (a payment, charge or deposit) is one fact per transaction: subject = who was\n    paid, predicate = payment_amount, value_num = the amount, functional=false. A quote or offer is not a\n    payment (use quote_amount). A refund or reversal retracts that payment (same subject and predicate).\n  * Only record what the event changes. A statement that something is still true, or a request that was\n    not acted on, adds no fact. The object of a predicate is always the same kind of thing (has_room\n    takes a room number, never a person).\n- \"rules\": standing policies or definitions stated in the events (\"groups with 3+ rooms get free breakfast\",\n  \"total spend is the sum of all costs\"). Each: {\"event\", \"source_text\", \"spec\"} where spec follows this DSL:\n  * aggregate kinds count|sum|min|max|avg|latest|exists over facts:\n    {\"name\": \"rooms_booked\", \"kind\": \"count\", \"match\": {\"predicate\": \"has_room\", \"entity_type\": \"Reservation\"},\n     \"group_by\": \"subject\", \"key\": \"rooms_booked:{subject}\"}\n    (group_by \"none\" requires a key without a placeholder, e.g. \"total_spend\")\n  * window: like an aggregate plus \"agg\" and \"days\": {\"kind\": \"window\", \"agg\": \"count\", \"days\": 30, ...}\n  * expr over other derived keys: {\"name\": \"free_breakfast\", \"kind\": \"expr\",\n    \"inputs\": [\"rooms_booked:{subject}\"], \"expr\": \"rooms_booked >= 3\", \"key\": \"free_breakfast:{subject}\"}\n    expr may use + - * / == != < <= > >= and or not, numbers and 'strings'; variable names are the input\n    key prefixes before ':'.\n  Only emit a rule for an explicit policy/definition. An expr rule needs the aggregate rule it reads: emit\n  both if neither exists yet. Rules must use the same predicates as the facts.\n\nReuse existing entity names, predicates and rule names exactly. Do not invent facts that are not stated."
+      },
+      {
+        "role": "user",
+        "content": "Known predicates (predicate | subject type | example object | uses):\n- attendee | Team | Ana Lopes | 10\n- has_room | Reservation | 101 | 9\n- invited_team | Organization | Platform | 4\n- reserved_for | Reservation | Platform | 3\n- location | Organization | Saltmarsh Inn | 2\n- status | Reservation | pending | 2\n- approved_budget | Organization | - | 1\n- coordinator | Organization | Priya Raman | 1\n- dietary_restriction | Person | nut allergy | 1\n- end_date | Organization | 2026-06-20 | 1\n- payment_amount | Vendor | - | 1\n- start_date | Organization | 2026-06-18 | 1\nKnown rules:\n- {\"name\":\"free_breakfast\",\"kind\":\"expr\",\"key\":\"free_breakfast:{subject}\",\"group_by\":\"subject\",\"inputs\":[\"rooms_booked:{subject}\"],\"expr\":\"rooms_booked >= 3\"}\n- {\"name\":\"requires_vp_approval\",\"kind\":\"expr\",\"key\":\"requires_vp_approval:{subject}\",\"group_by\":\"subject\",\"inputs\":[\"total_spend\",\"approved_budget:{subject}\"],\"expr\":\"total_spend > approved_budget\"}\n- {\"name\":\"rooms_booked\",\"kind\":\"count\",\"key\":\"rooms_booked:{subject}\",\"match\":{\"predicate\":\"has_room\",\"entity_type\":\"Reservation\",\"active_only\":true},\"group_by\":\"subject\"}\n- {\"name\":\"total_spend\",\"kind\":\"sum\",\"key\":\"total_spend\",\"match\":{\"predicate\":\"payment_amount\",\"active_only\":true},\"group_by\":\"none\"}\nKnown entities: 304 (Room), 303 (Room), 302 (Room), 301 (Room), RES-DATA (Reservation), Tom Becker (Person), Mei Chen (Person), Ivan Petrov (Person), 202 (Room), 201 (Room), RES-DSGN (Reservation), Sofia Rossi (Person), Omar Haddad (Person), Lena Park (Person), 103 (Room), 102 (Room), 101 (Room), RES-PLAT (Reservation), Ruth Okafor (Person), Ken Ito (Person), Marco Diaz (Person), Ana Lopes (Person), Sales (Team), Data (Team), Design (Team), Platform (Team), Priya Raman (Person), Saltmarsh Inn (Vendor), Larkspur Labs (Organization)\n\nEvents:\n[0] 2026-05-07T10:05:00.000Z — RES-DATA status is confirmed.\n[1] 2026-05-07T11:00:00.000Z — Mei Chen is vegetarian.\n[2] 2026-05-07T11:05:00.000Z — Tom Becker is vegan.\n[3] 2026-05-07T13:00:00.000Z — Priya shared a draft agenda: arrivals on June 18, workshops on June 19, hike and departures on June 20.\n[4] 2026-05-07T15:45:00.000Z — Someone posted photos from last year's offsite retro; nice, but not relevant for planning.\n[5] 2026-05-08T09:10:00.000Z — Sales team headcount: Grace Kim and Diego Alvarez will attend.\n[6] 2026-05-08T09:30:00.000Z — Reservation RES-SALES for the Sales team created with room 401.\n[7] 2026-05-08T09:32:00.000Z — RES-SALES status is pending.\n[8] 2026-05-08T16:20:00.000Z — Marco from Platform says he can't make it, so we cancelled room 102 on RES-PLAT.\n[9] 2026-05-08T16:25:00.000Z — Marco Diaz will no longer attend the offsite.\n[10] 2026-05-08T17:00:00.000Z — Ana asked whether the Garden Room has a whiteboard. It has two.\n[11] 2026-05-09T09:20:00.000Z — Copperpot sent a barbecue buffet quote: 950 dollars, vegetarian sides only.\n"
+      }
+    ],
+    "json_schema": {
+      "type": "object",
+      "properties": {
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "type"
+            ]
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "integer"
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "assert",
+                  "retract"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              },
+              "subject_type": {
+                "type": "string"
+              },
+              "predicate": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "value_num": {
+                "type": "number"
+              },
+              "functional": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "event",
+              "op",
+              "subject",
+              "predicate"
+            ]
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "integer"
+              },
+              "source_text": {
+                "type": "string"
+              },
+              "spec": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "snake_case rule name"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "sum",
+                      "min",
+                      "max",
+                      "avg",
+                      "latest",
+                      "exists",
+                      "expr",
+                      "window"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "key template, e.g. rooms_booked:{subject}"
+                  },
+                  "match": {
+                    "type": "object",
+                    "properties": {
+                      "predicate": {
+                        "type": "string"
+                      },
+                      "entity_type": {
+                        "type": "string"
+                      },
+                      "object": {
+                        "type": "string"
+                      },
+                      "active_only": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "predicate"
+                    ]
+                  },
+                  "group_by": {
+                    "type": "string",
+                    "enum": [
+                      "subject",
+                      "object",
+                      "none"
+                    ]
+                  },
+                  "agg": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "sum",
+                      "min",
+                      "max",
+                      "avg",
+                      "exists"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  },
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expr": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind",
+                  "key"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "spec"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entities",
+        "facts",
+        "rules"
+      ]
+    },
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Grace Kim\",\n      \"type\": \"Person\"\n    },\n    {\n      \"name\": \"Diego Alvarez\",\n      \"type\": \"Person\"\n    },\n    {\n      \"name\": \"RES-SALES\",\n      \"type\": \"Reservation\"\n    },\n    {\n      \"name\": \"401\",\n      \"type\": \"Room\"\n    },\n    {\n      \"name\": \"Copperpot\",\n      \"type\": \"Vendor\"\n    }\n  ],\n  \"facts\": [\n    {\n      \"event\": 0,\n      \"op\": \"assert\",\n      \"subject\": \"RES-DATA\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"status\",\n      \"object\": \"confirmed\",\n      \"functional\": true\n    },\n    {\n      \"event\": 1,\n      \"op\": \"assert\",\n      \"subject\": \"Mei Chen\",\n      \"subject_type\": \"Person\",\n      \"predicate\": \"dietary_restriction\",\n      \"object\": \"vegetarian\",\n      \"functional\": false\n    },\n    {\n      \"event\": 2,\n      \"op\": \"assert\",\n      \"subject\": \"Tom Becker\",\n      \"subject_type\": \"Person\",\n      \"predicate\": \"dietary_restriction\",\n      \"object\": \"vegan\",\n      \"functional\": false\n    },\n    {\n      \"event\": 5,\n      \"op\": \"assert\",\n      \"subject\": \"Sales\",\n      \"subject_type\": \"Team\",\n      \"predicate\": \"attendee\",\n      \"object\": \"Grace Kim\",\n      \"functional\": false\n    },\n    {\n      \"event\": 5,\n      \"op\": \"assert\",\n      \"subject\": \"Sales\",\n      \"subject_type\": \"Team\",\n      \"predicate\": \"attendee\",\n      \"object\": \"Diego Alvarez\",\n      \"functional\": false\n    },\n    {\n      \"event\": 6,\n      \"op\": \"assert\",\n      \"subject\": \"RES-SALES\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"reserved_for\",\n      \"object\": \"Sales\",\n      \"functional\": true\n    },\n    {\n      \"event\": 6,\n      \"op\": \"assert\",\n      \"subject\": \"RES-SALES\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"has_room\",\n      \"object\": \"401\",\n      \"functional\": false\n    },\n    {\n      \"event\": 7,\n      \"op\": \"assert\",\n      \"subject\": \"RES-SALES\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"status\",\n      \"object\": \"pending\",\n      \"functional\": true\n    },\n    {\n      \"event\": 8,\n      \"op\": \"retract\",\n      \"subject\": \"RES-PLAT\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"has_room\",\n      \"object\": \"102\",\n      \"functional\": false\n    },\n    {\n      \"event\": 9,\n      \"op\": \"retract\",\n      \"subject\": \"Platform\",\n      \"subject_type\": \"Team\",\n      \"predicate\": \"attendee\",\n      \"object\": \"Marco Diaz\",\n      \"functional\": false\n    },\n    {\n      \"event\": 11,\n      \"op\": \"assert\",\n      \"subject\": \"Copperpot\",\n      \"subject_type\": \"Vendor\",\n      \"predicate\": \"quote_amount\",\n      \"value_num\": 950,\n      \"functional\": true\n    }\n  ],\n  \"rules\": []\n}",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 1834,
+      "output_tokens": 5370
+    },
+    "model": "gemini/gemini-3.5-flash"
+  }
+}

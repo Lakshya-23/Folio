@@ -1,0 +1,21 @@
+schema: deriveval-backend/v1
+id: folio-norules
+implementation: folio_backend:FolioBackend
+version: "0.1.0"
+parameters: {extract_rules: false}
+requirements:
+  model_roles: []
+  env_vars: []
+  services: [folio-serve]
+capabilities:
+  ingest: true
+  retrieve: true
+  top_k: true
+  read_only_retrieve: false
+  source_event_provenance: true
+  checkpoint: false
+  restore: false
+  retrieve_concurrent: false
+lifecycle:
+  persistent_state: true
+  idempotent_ingest: true

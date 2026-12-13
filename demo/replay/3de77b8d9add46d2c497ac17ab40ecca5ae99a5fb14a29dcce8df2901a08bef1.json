@@ -1,0 +1,199 @@
+{
+  "model": "gemini/gemini-3.5-flash",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You extract structured memory from a stream of events for a fact graph.\n\nReturn JSON with three arrays:\n- \"entities\": things facts are about: {\"name\", \"type\"} (type in PascalCase, e.g. Reservation, Person, Vendor).\n- \"facts\": atomic changes, one per statement:\n  {\"event\": <index of the event>, \"op\": \"assert\" | \"retract\", \"subject\", \"subject_type\", \"predicate\",\n   \"object\" (string, optional), \"value_num\" (number, optional), \"functional\" (bool)}\n  * predicate: short snake_case verb phrase (has_room, status, costs, assigned_to, located_in).\n  * functional=true when the subject holds ONE value for the predicate at a time (status, location, owner,\n    price); a new value replaces the old. functional=false for multi-valued relations (has_room, attendee).\n  * Use \"retract\" when an event removes/cancels/undoes something stated before: give the same subject,\n    predicate and object as the original fact (object may be omitted to retract all values).\n  * Put amounts/quantities in value_num (no units); keep identifiers in object.\n  * Money that changed hands (a payment, charge or deposit) is one fact per transaction: subject = who was\n    paid, predicate = payment_amount, value_num = the amount, functional=false. A quote or offer is not a\n    payment (use quote_amount). A refund or reversal retracts that payment (same subject and predicate).\n  * Only record what the event changes. A statement that something is still true, or a request that was\n    not acted on, adds no fact. The object of a predicate is always the same kind of thing (has_room\n    takes a room number, never a person).\n- \"rules\": standing policies or definitions stated in the events (\"groups with 3+ rooms get free breakfast\",\n  \"total spend is the sum of all costs\"). Each: {\"event\", \"source_text\", \"spec\"} where spec follows this DSL:\n  * aggregate kinds count|sum|min|max|avg|latest|exists over facts:\n    {\"name\": \"rooms_booked\", \"kind\": \"count\", \"match\": {\"predicate\": \"has_room\", \"entity_type\": \"Reservation\"},\n     \"group_by\": \"subject\", \"key\": \"rooms_booked:{subject}\"}\n    (group_by \"none\" requires a key without a placeholder, e.g. \"total_spend\")\n  * window: like an aggregate plus \"agg\" and \"days\": {\"kind\": \"window\", \"agg\": \"count\", \"days\": 30, ...}\n  * expr over other derived keys: {\"name\": \"free_breakfast\", \"kind\": \"expr\",\n    \"inputs\": [\"rooms_booked:{subject}\"], \"expr\": \"rooms_booked >= 3\", \"key\": \"free_breakfast:{subject}\"}\n    expr may use + - * / == != < <= > >= and or not, numbers and 'strings'; variable names are the input\n    key prefixes before ':'.\n  Only emit a rule for an explicit policy/definition. An expr rule needs the aggregate rule it reads: emit\n  both if neither exists yet. Rules must use the same predicates as the facts.\n\nReuse existing entity names, predicates and rule names exactly. Do not invent facts that are not stated."
+      },
+      {
+        "role": "user",
+        "content": "Known predicates (predicate | subject type | example object | uses):\n- attendee | Team | Ana Lopes | 4\n- invited_team | Organization | Platform | 4\n- has_room | Reservation | 101 | 3\n- location | Organization | Saltmarsh Inn | 2\n- approved_budget | Organization | - | 1\n- coordinator | Organization | Priya Raman | 1\n- end_date | Organization | 2026-06-20 | 1\n- reserved_for | Reservation | Platform | 1\n- start_date | Organization | 2026-06-18 | 1\nKnown rules:\n- {\"name\":\"free_breakfast\",\"kind\":\"expr\",\"key\":\"free_breakfast:{subject}\",\"group_by\":\"subject\",\"inputs\":[\"rooms_booked:{subject}\"],\"expr\":\"rooms_booked >= 3\"}\n- {\"name\":\"requires_vp_approval\",\"kind\":\"expr\",\"key\":\"requires_vp_approval:{subject}\",\"group_by\":\"subject\",\"inputs\":[\"total_spend\",\"approved_budget:{subject}\"],\"expr\":\"total_spend > approved_budget\"}\n- {\"name\":\"rooms_booked\",\"kind\":\"count\",\"key\":\"rooms_booked:{subject}\",\"match\":{\"predicate\":\"has_room\",\"entity_type\":\"Reservation\",\"active_only\":true},\"group_by\":\"subject\"}\n- {\"name\":\"total_spend\",\"kind\":\"sum\",\"key\":\"total_spend\",\"match\":{\"predicate\":\"payment_amount\",\"active_only\":true},\"group_by\":\"none\"}\nKnown entities: 103 (Room), 102 (Room), 101 (Room), RES-PLAT (Reservation), Ruth Okafor (Person), Ken Ito (Person), Marco Diaz (Person), Ana Lopes (Person), Sales (Team), Data (Team), Design (Team), Platform (Team), Priya Raman (Person), Saltmarsh Inn (Vendor), Larkspur Labs (Organization)\n\nEvents:\n[0] 2026-05-05T10:40:00.000Z — Ken asked for a room facing the sea; the inn says all rooms on the first floor do.\n[1] 2026-05-05T11:10:00.000Z — Platform wants to run its architecture workshop in the Garden Room on June 19.\n[2] 2026-05-05T15:30:00.000Z — Reminder to everyone: bring laptop chargers, the inn has few spare ones.\n[3] 2026-05-06T09:15:00.000Z — Design team headcount: Lena Park, Omar Haddad and Sofia Rossi will attend.\n[4] 2026-05-06T14:02:00.000Z — Reservation RES-DSGN for the Design team created with rooms 201 and 202.\n[5] 2026-05-06T14:05:00.000Z — RES-DSGN status is pending until the deposit clears.\n[6] 2026-05-06T15:00:00.000Z — Lena Park mentioned she has a nut allergy.\n[7] 2026-05-06T16:20:00.000Z — Omar asked if the inn has a ping-pong table. It does, in the lounge.\n[8] 2026-05-07T08:40:00.000Z — Paid the Saltmarsh Inn deposit: 1200 dollars.\n[9] 2026-05-07T08:45:00.000Z — Deposit cleared; RES-DSGN status is now confirmed.\n[10] 2026-05-07T09:30:00.000Z — Data team headcount: Ivan Petrov, Mei Chen and Tom Becker will attend.\n[11] 2026-05-07T10:02:00.000Z — Reservation RES-DATA for the Data team created with rooms 301, 302, 303 and 304.\n"
+      }
+    ],
+    "json_schema": {
+      "type": "object",
+      "properties": {
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "type"
+            ]
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "integer"
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "assert",
+                  "retract"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              },
+              "subject_type": {
+                "type": "string"
+              },
+              "predicate": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "value_num": {
+                "type": "number"
+              },
+              "functional": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "event",
+              "op",
+              "subject",
+              "predicate"
+            ]
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "integer"
+              },
+              "source_text": {
+                "type": "string"
+              },
+              "spec": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "snake_case rule name"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "sum",
+                      "min",
+                      "max",
+                      "avg",
+                      "latest",
+                      "exists",
+                      "expr",
+                      "window"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "key template, e.g. rooms_booked:{subject}"
+                  },
+                  "match": {
+                    "type": "object",
+                    "properties": {
+                      "predicate": {
+                        "type": "string"
+                      },
+                      "entity_type": {
+                        "type": "string"
+                      },
+                      "object": {
+                        "type": "string"
+                      },
+                      "active_only": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "predicate"
+                    ]
+                  },
+                  "group_by": {
+                    "type": "string",
+                    "enum": [
+                      "subject",
+                      "object",
+                      "none"
+                    ]
+                  },
+                  "agg": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "sum",
+                      "min",
+                      "max",
+                      "avg",
+                      "exists"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  },
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expr": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind",
+                  "key"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "spec"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entities",
+        "facts",
+        "rules"
+      ]
+    },
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "{\"entities\":[{\"name\":\"Lena Park\",\"type\":\"Person\"},{\"name\":\"Omar Haddad\",\"type\":\"Person\"},{\"name\":\"Sofia Rossi\",\"type\":\"Person\"},{\"name\":\"RES-DSGN\",\"type\":\"Reservation\"},{\"name\":\"201\",\"type\":\"Room\"},{\"name\":\"202\",\"type\":\"Room\"},{\"name\":\"Design\",\"type\":\"Team\"},{\"name\":\"Saltmarsh Inn\",\"type\":\"Vendor\"},{\"name\":\"Ivan Petrov\",\"type\":\"Person\"},{\"name\":\"Mei Chen\",\"type\":\"Person\"},{\"name\":\"Tom Becker\",\"type\":\"Person\"},{\"name\":\"Data\",\"type\":\"Team\"},{\"name\":\"RES-DATA\",\"type\":\"Reservation\"},{\"name\":\"301\",\"type\":\"Room\"},{\"name\":\"302\",\"type\":\"Room\"},{\"name\":\"303\",\"type\":\"Room\"},{\"name\":\"304\",\"type\":\"Room\"}],\"facts\":[{\"event\":3,\"op\":\"assert\",\"subject\":\"Design\",\"subject_type\":\"Team\",\"predicate\":\"attendee\",\"object\":\"Lena Park\",\"functional\":false},{\"event\":3,\"op\":\"assert\",\"subject\":\"Design\",\"subject_type\":\"Team\",\"predicate\":\"attendee\",\"object\":\"Omar Haddad\",\"functional\":false},{\"event\":3,\"op\":\"assert\",\"subject\":\"Design\",\"subject_type\":\"Team\",\"predicate\":\"attendee\",\"object\":\"Sofia Rossi\",\"functional\":false},{\"event\":4,\"op\":\"assert\",\"subject\":\"RES-DSGN\",\"subject_type\":\"Reservation\",\"predicate\":\"reserved_for\",\"object\":\"Design\",\"functional\":true},{\"event\":4,\"op\":\"assert\",\"subject\":\"RES-DSGN\",\"subject_type\":\"Reservation\",\"predicate\":\"has_room\",\"object\":\"201\",\"functional\":false},{\"event\":4,\"op\":\"assert\",\"subject\":\"RES-DSGN\",\"subject_type\":\"Reservation\",\"predicate\":\"has_room\",\"object\":\"202\",\"functional\":false},{\"event\":5,\"op\":\"assert\",\"subject\":\"RES-DSGN\",\"subject_type\":\"Reservation\",\"predicate\":\"status\",\"object\":\"pending\",\"functional\":true},{\"event\":6,\"op\":\"assert\",\"subject\":\"Lena Park\",\"subject_type\":\"Person\",\"predicate\":\"dietary_restriction\",\"object\":\"nut allergy\",\"functional\":false},{\"event\":8,\"op\":\"assert\",\"subject\":\"Saltmarsh Inn\",\"subject_type\":\"Vendor\",\"predicate\":\"payment_amount\",\"value_num\":1200,\"functional\":false},{\"event\":9,\"op\":\"assert\",\"subject\":\"RES-DSGN\",\"subject_type\":\"Reservation\",\"predicate\":\"status\",\"object\":\"confirmed\",\"functional\":true},{\"event\":10,\"op\":\"assert\",\"subject\":\"Data\",\"subject_type\":\"Team\",\"predicate\":\"attendee\",\"object\":\"Ivan Petrov\",\"functional\":false},{\"event\":10,\"op\":\"assert\",\"subject\":\"Data\",\"subject_type\":\"Team\",\"predicate\":\"attendee\",\"object\":\"Mei Chen\",\"functional\":false},{\"event\":10,\"op\":\"assert\",\"subject\":\"Data\",\"subject_type\":\"Team\",\"predicate\":\"attendee\",\"object\":\"Tom Becker\",\"functional\":false},{\"event\":11,\"op\":\"assert\",\"subject\":\"RES-DATA\",\"subject_type\":\"Reservation\",\"predicate\":\"reserved_for\",\"object\":\"Data\",\"functional\":true},{\"event\":11,\"op\":\"assert\",\"subject\":\"RES-DATA\",\"subject_type\":\"Reservation\",\"predicate\":\"has_room\",\"object\":\"301\",\"functional\":false},{\"event\":11,\"op\":\"assert\",\"subject\":\"RES-DATA\",\"subject_type\":\"Reservation\",\"predicate\":\"has_room\",\"object\":\"302\",\"functional\":false},{\"event\":11,\"op\":\"assert\",\"subject\":\"RES-DATA\",\"subject_type\":\"Reservation\",\"predicate\":\"has_room\",\"object\":\"303\",\"functional\":false},{\"event\":11,\"op\":\"assert\",\"subject\":\"RES-DATA\",\"subject_type\":\"Reservation\",\"predicate\":\"has_room\",\"object\":\"304\",\"functional\":false}],\"rules\":[]}",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 1745,
+      "output_tokens": 7077
+    },
+    "model": "gemini/gemini-3.5-flash"
+  }
+}

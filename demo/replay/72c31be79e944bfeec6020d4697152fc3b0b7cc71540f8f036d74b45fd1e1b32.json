@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-04T09:45] (superseded 2026-05-20T10:00:00.000Z) Larkspur Labs approved budget 2500\n- [2026-05-15T09:00] Brightlight AV quote amount 260\n- [2026-05-15T10:00] (superseded 2026-05-17T10:00:00.000Z) Brightlight AV payment amount 260\n- [2026-05-20T10:00] Larkspur Labs approved budget 4000\n\n## Related events\n- [2026-05-04T09:45] Finance: the approved budget for the 2026 offsite is 2500 dollars.\n- [2026-05-04T11:00] Larkspur travel policy reminder: if total offsite spend exceeds the approved budget, VP approval is needed before booking anything more.\n- [2026-05-04T14:00] Finance: total offsite spend is the sum of all payments made for the offsite.\n- [2026-05-07T08:40] Paid the Saltmarsh Inn deposit: 1200 dollars.\n- [2026-05-10T09:10] Budget rule from finance: total offsite spend is the sum of all payments.\n- [2026-05-18T09:20] Finance notes that spend is now above the original 2500 dollar budget.\n- [2026-05-20T10:00] The VP of Operations approved a budget increase: the offsite budget is now 4000 dollars.\n- [2026-05-23T12:00] Someone asked about the 2024 picnic budget; it was 900 dollars, archived, not relevant.\n\nQuestion: What is the current approved offsite budget, in dollars?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "4000",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 861,
+      "output_tokens": 4
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

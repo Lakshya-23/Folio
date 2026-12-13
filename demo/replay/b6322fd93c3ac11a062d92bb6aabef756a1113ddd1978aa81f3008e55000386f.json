@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-05-07T12:00:00.000Z\n\n## Derived values as of 2026-05-07T12:00:00.000Z (computed by rules from the facts valid at that time; authoritative for this question)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = true  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 4  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 3  [count of active 'has_room' facts per subject]\n- total_spend = 1200  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-05T10:12] RES-PLAT reserved for Platform\n- [2026-05-05T10:12] RES-PLAT location Saltmarsh Inn\n- [2026-05-05T10:12] RES-PLAT has room 101\n- [2026-05-05T10:14] RES-PLAT has room 102\n- [2026-05-05T10:15] RES-PLAT has room 103\n\n## Related events\n- [2026-05-04T09:30] Saltmarsh Inn policy: any reservation with 3 or more rooms gets free breakfast for the whole group.\n- [2026-05-05T10:12] Reservation RES-PLAT for the Platform team created at Saltmarsh Inn with room 101.\n- [2026-05-05T10:14] Room 102 added to reservation RES-PLAT.\n- [2026-05-05T10:15] Room 103 added to reservation RES-PLAT.\n\nQuestion: Did reservation RES-PLAT qualify for free breakfast on May 7?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "Yes, reservation RES-PLAT qualified for free breakfast with 3 rooms booked.",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 634,
+      "output_tokens": 16
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

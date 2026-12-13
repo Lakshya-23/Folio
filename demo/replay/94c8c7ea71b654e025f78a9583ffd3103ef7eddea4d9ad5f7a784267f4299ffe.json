@@ -1,0 +1,47 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Decompose the task into 3 to 6 concrete, ordered subgoals an agent can work through with search/read tools. Return JSON {\"subgoals\": [{\"text\": ...}]}."
+      },
+      {
+        "role": "user",
+        "content": "Task: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents.\n\nCorpus:\n- Offsite agenda (draft from Priya) (doc_demo_agenda)\n- Allergy handling (doc_demo_allergy-note)\n- Brightlight AV (doc_demo_brightlight-av)\n- Budget increase approval (VP of Operations) (doc_demo_budget-increase-approval)\n- Coastal hike (doc_demo_coastal-hike)\n- Copperpot catering (doc_demo_copperpot-catering)\n- Data team note (doc_demo_data-team-note)\n- Dietary requirements (doc_demo_dietary)\n- Expense policy (doc_demo_expense-policy)\n- Fennel & Fig catering (doc_demo_fennel-and-fig)\n- Fennel & Fig — menu confirmation (doc_demo_fennel-and-fig-vegan-confirmation)\n- Harborview Hotel (backup venue, not booked) (doc_demo_harborview-hotel)\n- Offsite headcount (doc_demo_headcount)\n- Kite & Kayak team-building offer (doc_demo_kite-and-kayak)\n- Larkspur Labs — travel and offsite policy (doc_demo_larkspur-travel-policy)\n- The Library (meeting room) (doc_demo_library-av-specs)\n- Offsite 2025 retro (archive) (doc_demo_offsite-2025-retro)\n- Offsite budget memo (finance) (doc_demo_offsite-budget-memo)\n- Company picnic 2024 (archive) (doc_demo_picnic-2024)\n- Saltmarsh Inn reservations (export) (doc_demo_reservations)\n- Saltmarsh Inn restaurant (doc_demo_restaurant-dinner)\n- Room assignments (doc_demo_room-assignments)\n- Sales withdraws from the offsite (doc_demo_sales-withdrawal)\n- Saltmarsh Inn — group breakfast policy (doc_demo_saltmarsh-breakfast-policy)\n- Saltmarsh Inn — cancellation policy (doc_demo_saltmarsh-cancellation-policy)\n- Saltmarsh Inn — venue guide (doc_demo_saltmarsh-inn)\n- Saltmarsh Inn — late checkout (doc_demo_saltmarsh-late-checkout)\n- Saltmarsh Inn — parking (doc_demo_saltmarsh-parking)\n- Tidewater Coaches (doc_demo_tidewater-coaches)\n- VP approval process (doc_demo_vp-approval-process)"
+      }
+    ],
+    "json_schema": {
+      "type": "object",
+      "properties": {
+        "subgoals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ]
+          }
+        }
+      },
+      "required": [
+        "subgoals"
+      ]
+    },
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "{\n  \"subgoals\": [\n    {\n      \"text\": \"Review room assignments, reservations data, and breakfast policies for the Saltmarsh Inn to determine room allocations and free breakfast eligibility.\"\n    },\n    {\n      \"text\": \"Examine catering selections and dietary policy requirements to verify whether catering meets company standards and identify any discrepancies.\"\n    },\n    {\n      \"text\": \"Calculate the total spend against the approved budget, incorporating any budget increases and determining whether VP approval is required.\"\n    },\n    {\n      \"text\": \"Identify and flag all policy issues with specific document citations to compile the final offsite plan.\"\n    }\n  ]\n}",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 666,
+      "output_tokens": 144
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

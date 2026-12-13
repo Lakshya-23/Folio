@@ -1,0 +1,498 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a Folio sub-agent. You work on ONE subgoal of a larger task; other sub-agents work on the other subgoals and share the same memory graph with you. Your context is compiled from that graph every turn (the goal and plan, items around your subgoal, derived values, open questions, recalled items, and your last few turns): check what is already known before searching, and use recall(query) to pull in findings of earlier sub-agents.\nMethod:\n- search(query) the corpus and read(doc_id) promising documents. A document is read once per session: if another sub-agent read it, read returns what was filed from it.\n- Record findings as claims with exact quotes from the documents (add_claim); quotes are checked. Record facts with add_fact, policies with add_rule (JSON rule DSL), open questions with add_question.\n- When your subgoal is done, call complete_subgoal(subgoal_id, summary). The summary is all the orchestrator sees of your work besides the graph: state the findings and cite claim ids.\nPrefer acting with tools over talking. Never invent sources.\n\n# Working set\n## Goal and plan\n- Goal: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents. [goal_d000000000000000000000000000009c]\n- → [active] Review room assignments, reservations data, and breakfast policies for the Saltmarsh Inn to determine room allocations and free breakfast eligibility. (sub_d000000000000000000000000000009d) [sub_d000000000000000000000000000009d]\n- - [open] Examine catering selections and dietary policy requirements to verify whether catering meets company standards and identify any discrepancies. (sub_d000000000000000000000000000009e) [sub_d000000000000000000000000000009e]\n- - [open] Calculate the total spend against the approved budget, incorporating any budget increases and determining whether VP approval is required. (sub_d000000000000000000000000000009f) [sub_d000000000000000000000000000009f]\n- - [open] Identify and flag all policy issues with specific document citations to compile the final offsite plan. (sub_d00000000000000000000000000000a0) [sub_d00000000000000000000000000000a0]\n\n## Around the active subgoal\n- Fact: Saltmarsh Inn payment amount 1500 [fact_d000000000000000000000000000008c]\n- Fact: Larkspur Labs approved budget 4000 [fact_d0000000000000000000000000000094]\n- Fact: Lena Park dietary restriction nut allergy [fact_d000000000000000000000000000009a]\n- Fact: Tom Becker dietary restriction vegan [fact_d000000000000000000000000000009b]\n- Fact: Sofia Rossi dietary restriction vegetarian [fact_d0000000000000000000000000000097]\n- Fact: Larkspur Labs location Saltmarsh Inn [fact_d0000000000000000000000000000014]\n- Fact: Saltmarsh Inn payment amount 1200 [fact_d0000000000000000000000000000041]\n- Fact: Tidewater Coaches payment amount 310 [fact_d000000000000000000000000000007b]\n- Fact: Brightlight AV quote amount 260 [fact_d000000000000000000000000000007e]\n- Fact: Ivan Petrov dietary restriction vegetarian [fact_d0000000000000000000000000000095]\n- Fact: RES-PLAT location Saltmarsh Inn [fact_d0000000000000000000000000000022]\n- Fact: Fennel & Fig payment amount 840 [fact_d0000000000000000000000000000078]\n- Fact: Larkspur Labs start date 2026-06-18 [fact_d0000000000000000000000000000016]\n- Fact: Larkspur Labs invited team Design [fact_d000000000000000000000000000001a]\n- Fact: Larkspur Labs invited team Data [fact_d000000000000000000000000000001b]\n- Fact: Larkspur Labs end date 2026-06-20 [fact_d0000000000000000000000000000017]\n- Fact: Larkspur Labs invited team Platform [fact_d0000000000000000000000000000019]\n- Fact: RES-SALES status cancelled [fact_d000000000000000000000000000008e]\n- Fact: Fennel & Fig quote amount 840 [fact_d000000000000000000000000000006c]\n- Fact: Ruth Okafor dietary restriction vegetarian [fact_d0000000000000000000000000000080]\n- Fact: RES-DSGN has room 203 [fact_d0000000000000000000000000000072]\n- Fact: RES-SALES reserved for Sales [fact_d000000000000000000000000000005a]\n- Fact: RES-DSGN has room 201 [fact_d000000000000000000000000000003d]\n- Fact: RES-PLAT has room 103 [fact_d0000000000000000000000000000025]\n- Fact: RES-DATA has room 303 [fact_d0000000000000000000000000000049]\n- Fact: RES-PLAT has room 101 [fact_d0000000000000000000000000000023]\n- Fact: RES-DSGN has room 202 [fact_d000000000000000000000000000003e]\n- Fact: Larkspur Labs coordinator Priya Raman [fact_d0000000000000000000000000000015]\n- Entity: Saltmarsh Inn [ent_d0000000000000000000000000000002]\n- Fact: Mei Chen dietary restriction vegetarian [fact_d0000000000000000000000000000056]\n- Entity: Tidewater Coaches [ent_d0000000000000000000000000000077]\n- Fact: RES-DATA has room 301 [fact_d0000000000000000000000000000047]\n- Fact: RES-DATA reserved for Data [fact_d0000000000000000000000000000046]\n- Fact: RES-DSGN reserved for Design [fact_d000000000000000000000000000003c]\n- Fact: Design attendee Jae Moon [fact_d0000000000000000000000000000071]\n- Fact: RES-DATA status confirmed [fact_d0000000000000000000000000000055]\n- Fact: RES-DATA has room 302 [fact_d0000000000000000000000000000048]\n- Entity: Larkspur Labs [ent_d0000000000000000000000000000001]\n- Fact: Design attendee Lena Park [fact_d0000000000000000000000000000039]\n- Fact: Data attendee Mei Chen [fact_d0000000000000000000000000000044]\n- Fact: Design attendee Sofia Rossi [fact_d000000000000000000000000000003b]\n- Fact: RES-PLAT reserved for Platform [fact_d0000000000000000000000000000021]\n- Entity: Brightlight AV [ent_d000000000000000000000000000007c]\n- Fact: Data attendee Tom Becker [fact_d0000000000000000000000000000045]\n- Fact: RES-DSGN status confirmed [fact_d0000000000000000000000000000042]\n- Fact: Platform attendee Ana Lopes [fact_d000000000000000000000000000001d]\n- Entity: 401 [ent_d0000000000000000000000000000053]\n- Entity: 403 [ent_d0000000000000000000000000000067]\n- Fact: Data attendee Ivan Petrov [fact_d0000000000000000000000000000043]\n- Fact: Platform attendee Ken Ito [fact_d000000000000000000000000000001f]\n- Fact: Platform attendee Ruth Okafor [fact_d0000000000000000000000000000020]\n- Fact: Design attendee Omar Haddad [fact_d000000000000000000000000000003a]\n- Entity: RES-SALES [ent_d0000000000000000000000000000052]\n- Entity: 102 [ent_d000000000000000000000000000000e]\n- Entity: 201 [ent_d000000000000000000000000000002c]\n- Entity: Copperpot [ent_d0000000000000000000000000000054]\n- Entity: Fennel & Fig [ent_d0000000000000000000000000000062]\n- Entity: 402 [ent_d0000000000000000000000000000065]\n- Entity: 203 [ent_d000000000000000000000000000006a]\n- Entity: RES-DATA [ent_d0000000000000000000000000000034]\n- Entity: RES-PLAT [ent_d000000000000000000000000000000c]\n- Entity: 202 [ent_d000000000000000000000000000002d]\n- Entity: Platform [ent_d0000000000000000000000000000004]\n- Entity: RES-DSGN [ent_d000000000000000000000000000002b]\n- Entity: 101 [ent_d000000000000000000000000000000d]\n- Entity: 303 [ent_d0000000000000000000000000000037]\n- Entity: 301 [ent_d0000000000000000000000000000035]\n- Entity: Grace Kim [ent_d0000000000000000000000000000050]\n- Entity: Design [ent_d0000000000000000000000000000005]\n- Entity: Sales [ent_d0000000000000000000000000000007]\n- Entity: 103 [ent_d000000000000000000000000000000f]\n- Entity: Lena Park [ent_d0000000000000000000000000000028]\n- Entity: Jae Moon [ent_d0000000000000000000000000000068]\n- Entity: Sofia Rossi [ent_d000000000000000000000000000002a]\n- Entity: 302 [ent_d0000000000000000000000000000036]\n- Entity: Data [ent_d0000000000000000000000000000006]\n- Entity: 304 [ent_d0000000000000000000000000000038]\n- Entity: Mei Chen [ent_d0000000000000000000000000000031]\n- Entity: Ana Lopes [ent_d0000000000000000000000000000008]\n- Entity: Tom Becker [ent_d0000000000000000000000000000032]\n- Entity: Diego Alvarez [ent_d0000000000000000000000000000051]\n- Entity: Priya Raman [ent_d0000000000000000000000000000003]\n- Entity: Ken Ito [ent_d000000000000000000000000000000a]\n- Entity: Ivan Petrov [ent_d0000000000000000000000000000030]\n- Entity: Ruth Okafor [ent_d000000000000000000000000000000b]\n- Entity: Omar Haddad [ent_d0000000000000000000000000000029]\n- Entity: Marco Diaz [ent_d0000000000000000000000000000009]\n\n## Derived values (computed by rules; call explain(key) for provenance)\n- free_breakfast:RES-SALES = false [der_d0000000000000000000000000000061]\n- total_spend = 3850 [der_d000000000000000000000000000004d]\n- rooms_booked:RES-DATA = 3 [der_d000000000000000000000000000004b]\n- rooms_booked:RES-SALES = 0 [der_d0000000000000000000000000000060]\n- free_breakfast:RES-DSGN = true [der_d000000000000000000000000000004f]\n- rooms_booked:RES-DSGN = 3 [der_d000000000000000000000000000004c]\n- free_breakfast:RES-PLAT = false [der_d0000000000000000000000000000027]\n- free_breakfast:RES-DATA = true [der_d000000000000000000000000000004e]\n- rooms_booked:RES-PLAT = 2 [der_d0000000000000000000000000000026]\n"
+      },
+      {
+        "role": "user",
+        "content": "Overall task: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents.\nYour subgoal (sub_d000000000000000000000000000009d): Review room assignments, reservations data, and breakfast policies for the Saltmarsh Inn to determine room allocations and free breakfast eligibility.\nWork only on this subgoal, then call complete_subgoal(\"sub_d000000000000000000000000000009d\", summary)."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_756680093854875214",
+            "name": "search",
+            "arguments": {
+              "query": "Saltmarsh Inn breakfast policy room reservations"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3tKiVPM9QNgl2++rhIQpQwsQ/EyUnDWe7z/zaZ8kkJiB+lMrP1bhHjTiEXfLcjENAMCgRxXaHwlsvhhKRwZvcEz0yKSU00C3S3ErA/VB4HmKqsqV4fFla3GEnril5q7MmsVUZP7yg3sil3CnmHzrOcvrF+nHzrNxiDhyCNQ5OYe01eU53zbc6O+NMNf4imVj++yYxGMDsrKCPOLWA=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3tKiVPM9QNgl2++rhIQpQwsQ/EyUnDWe7z/zaZ8kkJiB+lMrP1bhHjTiEXfLcjENAMCgRxXaHwlsvhhKRwZvcEz0yKSU00C3S3ErA/VB4HmKqsqV4fFla3GEnril5q7MmsVUZP7yg3sil3CnmHzrOcvrF+nHzrNxiDhyCNQ5OYe01eU53zbc6O+NMNf4imVj++yYxGMDsrKCPOLWA=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_756680093854875214",
+                "fn_name": "search",
+                "fn_arguments": {
+                  "query": "Saltmarsh Inn breakfast policy room reservations"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3tKiVPM9QNgl2++rhIQpQwsQ/EyUnDWe7z/zaZ8kkJiB+lMrP1bhHjTiEXfLcjENAMCgRxXaHwlsvhhKRwZvcEz0yKSU00C3S3ErA/VB4HmKqsqV4fFla3GEnril5q7MmsVUZP7yg3sil3CnmHzrOcvrF+nHzrNxiDhyCNQ5OYe01eU53zbc6O+NMNf4imVj++yYxGMDsrKCPOLWA=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "- doc_demo_saltmarsh-breakfast-policy — Saltmarsh Inn — group breakfast policy — # Saltmarsh Inn — group breakfast policy Any reservation with 3 or more rooms gets free breakfast for the whole group. …\n- doc_demo_saltmarsh-cancellation-policy — Saltmarsh Inn — cancellation policy — # Saltmarsh Inn — cancellation policy Rooms can be cancelled free of charge up to 14 days before arrival. Later cancellations are charged one night per room. …\n- doc_demo_reservations — Saltmarsh Inn reservations (export) — # Saltmarsh Inn reservations (export) RES-PLAT (Platform): rooms 101, 102, 103 booked May 5; room 102 cancelled May 8. Rooms held now: 101 and 103. …\n- doc_demo_saltmarsh-inn — Saltmarsh Inn — venue guide — # Saltmarsh Inn — venue guide The Saltmarsh Inn is a 40-room coastal inn two hours from the city. Standard rooms cost 180 dollars per night. …\n- doc_demo_restaurant-dinner — Saltmarsh Inn restaurant — # Saltmarsh Inn restaurant Dinner on June 18 at 7 pm for the group, included in the room rate. Vegan and nut-free dishes on request. …\n- doc_demo_saltmarsh-late-checkout — Saltmarsh Inn — late checkout — # Saltmarsh Inn — late checkout Late checkout until 1 pm costs 30 dollars per room and must be requested at check-in. …\n",
+        "tool_call_id": "call_756680093854875214"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_14248277442640252783",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_reservations"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3sCruaYlOH4ZeS6YmOZLv9PdiWaoknhCQtVm41B7rnaJztYvbcUvAorJa7Imcz2XaMGTim5svC6iM1DL0SoTtp9Vs1z94/sL2jRrO7+pmzj6jGi1bKZ2GcwbB47tThIF7ysqtZhPLDwcvAb3sfmcaBGx8Jwnt13GnZn8kgddLNtELAM6lC34uhVrHMiOScuYEze9+kz6Dk+1gzg8A=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3sCruaYlOH4ZeS6YmOZLv9PdiWaoknhCQtVm41B7rnaJztYvbcUvAorJa7Imcz2XaMGTim5svC6iM1DL0SoTtp9Vs1z94/sL2jRrO7+pmzj6jGi1bKZ2GcwbB47tThIF7ysqtZhPLDwcvAb3sfmcaBGx8Jwnt13GnZn8kgddLNtELAM6lC34uhVrHMiOScuYEze9+kz6Dk+1gzg8A=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_14248277442640252783",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_reservations"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3sCruaYlOH4ZeS6YmOZLv9PdiWaoknhCQtVm41B7rnaJztYvbcUvAorJa7Imcz2XaMGTim5svC6iM1DL0SoTtp9Vs1z94/sL2jRrO7+pmzj6jGi1bKZ2GcwbB47tThIF7ysqtZhPLDwcvAb3sfmcaBGx8Jwnt13GnZn8kgddLNtELAM6lC34uhVrHMiOScuYEze9+kz6Dk+1gzg8A=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Saltmarsh Inn reservations (export) (doc_demo_reservations)\n# Saltmarsh Inn reservations (export)\n\nRES-PLAT (Platform): rooms 101, 102, 103 booked May 5; room 102 cancelled May 8. Rooms held now: 101 and 103.\nRES-DSGN (Design): rooms 201, 202 booked May 6; room 203 added May 11. Status: confirmed after the deposit cleared.\nRES-DATA (Data): rooms 301, 302, 303, 304 booked May 7; room 304 cancelled May 13. Rooms held now: 301, 302, 303.\nRES-SALES (Sales): rooms 401, 402, 403 booked May 8 to May 10; the whole reservation was cancelled on May 19.\n",
+        "tool_call_id": "call_14248277442640252783"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_8087998282479881467",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_saltmarsh-breakfast-policy"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3s+62cPWp/vCMzDtNUzIZQxYl16T8kZEtaO344STRMdfNiYRW9wJ29JkbJ28iPILaPHEuQbCJgK5h7UvywhR/RXOx1gPPiVpJ0L9IQqNdUyTMfGq+bFJ9X1V36HSaoORyEzSPhMFSUeKybDyt75MNfegEhF19ITbXkYkMnYIkQxn/oGWd37EDmVvPOooCvdnZydsULL2qm8/gLUpw=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3s+62cPWp/vCMzDtNUzIZQxYl16T8kZEtaO344STRMdfNiYRW9wJ29JkbJ28iPILaPHEuQbCJgK5h7UvywhR/RXOx1gPPiVpJ0L9IQqNdUyTMfGq+bFJ9X1V36HSaoORyEzSPhMFSUeKybDyt75MNfegEhF19ITbXkYkMnYIkQxn/oGWd37EDmVvPOooCvdnZydsULL2qm8/gLUpw=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_8087998282479881467",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_saltmarsh-breakfast-policy"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3s+62cPWp/vCMzDtNUzIZQxYl16T8kZEtaO344STRMdfNiYRW9wJ29JkbJ28iPILaPHEuQbCJgK5h7UvywhR/RXOx1gPPiVpJ0L9IQqNdUyTMfGq+bFJ9X1V36HSaoORyEzSPhMFSUeKybDyt75MNfegEhF19ITbXkYkMnYIkQxn/oGWd37EDmVvPOooCvdnZydsULL2qm8/gLUpw=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Saltmarsh Inn — group breakfast policy (doc_demo_saltmarsh-breakfast-policy)\n# Saltmarsh Inn — group breakfast policy\n\nAny reservation with 3 or more rooms gets free breakfast for the whole group.\nReservations with fewer than 3 rooms pay 22 dollars per person per morning.\nThe policy is evaluated on the rooms held at check-in; cancelled rooms do not count.\n",
+        "tool_call_id": "call_8087998282479881467"
+      }
+    ],
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the document corpus. Repeated or near-duplicate searches return remembered results.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "read",
+        "description": "Read a document by id (once per session; later reads return what was filed from it).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "doc_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "doc_id"
+          ]
+        }
+      },
+      {
+        "name": "recall",
+        "description": "Retrieve filed knowledge (facts, derived values, claims, artifacts, docs) from memory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "k": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "add_fact",
+        "description": "Record an atomic fact (subject, predicate, object/value). functional=true if the subject has one value for the predicate at a time.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            },
+            "value_num": {
+              "type": "number"
+            },
+            "entity_type": {
+              "type": "string"
+            },
+            "functional": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate"
+          ]
+        }
+      },
+      {
+        "name": "retract_fact",
+        "description": "Retract an earlier fact (cancellation, correction).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate"
+          ]
+        }
+      },
+      {
+        "name": "add_claim",
+        "description": "Record a finding with evidence quotes copied exactly from documents.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "doc_id": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "doc_id",
+                  "quote"
+                ]
+              }
+            }
+          },
+          "required": [
+            "text",
+            "evidence"
+          ]
+        }
+      },
+      {
+        "name": "contradict_claim",
+        "description": "Attach evidence that contradicts a claim.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "doc_id": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "doc_id",
+            "quote"
+          ]
+        }
+      },
+      {
+        "name": "add_question",
+        "description": "Add an open question to the frontier.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "answer_question",
+        "description": "Mark a question answered by a claim.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "question_id": {
+              "type": "string"
+            },
+            "claim_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "question_id",
+            "claim_id"
+          ]
+        }
+      },
+      {
+        "name": "add_rule",
+        "description": "Add a derivation rule (JSON rule DSL: kinds count|sum|min|max|avg|latest|exists|window|expr).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "type": "object"
+            },
+            "source_text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "spec"
+          ]
+        }
+      },
+      {
+        "name": "derive",
+        "description": "Current value of a derived key.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      {
+        "name": "explain",
+        "description": "Derivation tree of a derived key (inputs down to facts and sources).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      {
+        "name": "mark_dead_end",
+        "description": "Mark a document, query or subgoal as a dead end so it is not revisited.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "target_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "complete_subgoal",
+        "description": "Close a subgoal with a short result summary.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subgoal_id": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subgoal_id",
+            "summary"
+          ]
+        }
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_11109245024895328102",
+        "name": "add_claim",
+        "arguments": {
+          "text": "Room assignments and reservations at Saltmarsh Inn: Platform holds rooms 101 and 103 (2 rooms), Design holds rooms 201, 202, and 203 (3 rooms), Data holds rooms 301, 302, and 303 (3 rooms), and Sales had rooms 401, 402, 403 which were cancelled.",
+          "evidence": [
+            {
+              "doc_id": "doc_demo_reservations",
+              "quote": "RES-PLAT (Platform): rooms 101, 102, 103 booked May 5; room 102 cancelled May 8. Rooms held now: 101 and 103."
+            },
+            {
+              "doc_id": "doc_demo_reservations",
+              "quote": "RES-DSGN (Design): rooms 201, 202 booked May 6; room 203 added May 11. Status: confirmed after the deposit cleared."
+            },
+            {
+              "doc_id": "doc_demo_reservations",
+              "quote": "RES-DATA (Data): rooms 301, 302, 303, 304 booked May 7; room 304 cancelled May 13. Rooms held now: 301, 302, 303."
+            },
+            {
+              "doc_id": "doc_demo_reservations",
+              "quote": "RES-SALES (Sales): rooms 401, 402, 403 booked May 8 to May 10; the whole reservation was cancelled on May 19."
+            }
+          ]
+        },
+        "thought_signatures": [
+          "EqMBCqABAVjVB3stszL7y+g7ojp7EyEak3WQj4hqcctDTgnMvlopU8sX9mVHxlgOqlJixwqGnL5WyvOKri6oSn95NKZh2vv/hpEw30vZ9DKNEzqNHr6uWxpprq6FMSfD2Nk6Su2rQRut4Uvmk0Pzy+kMmLm/Jnq36mvuVw2NnJjI70zLpddBMSRbTb1tdeq3NExTphsR1+nAbJXJQRayWnMf2XtENQ=="
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 7039,
+      "output_tokens": 376
+    },
+    "model": "gemini/gemini-3.5-flash-lite",
+    "provider_raw": {
+      "role": "Assistant",
+      "content": [
+        {
+          "ThoughtSignature": "EqMBCqABAVjVB3stszL7y+g7ojp7EyEak3WQj4hqcctDTgnMvlopU8sX9mVHxlgOqlJixwqGnL5WyvOKri6oSn95NKZh2vv/hpEw30vZ9DKNEzqNHr6uWxpprq6FMSfD2Nk6Su2rQRut4Uvmk0Pzy+kMmLm/Jnq36mvuVw2NnJjI70zLpddBMSRbTb1tdeq3NExTphsR1+nAbJXJQRayWnMf2XtENQ=="
+        },
+        {
+          "ToolCall": {
+            "call_id": "call_11109245024895328102",
+            "fn_name": "add_claim",
+            "fn_arguments": {
+              "text": "Room assignments and reservations at Saltmarsh Inn: Platform holds rooms 101 and 103 (2 rooms), Design holds rooms 201, 202, and 203 (3 rooms), Data holds rooms 301, 302, and 303 (3 rooms), and Sales had rooms 401, 402, 403 which were cancelled.",
+              "evidence": [
+                {
+                  "doc_id": "doc_demo_reservations",
+                  "quote": "RES-PLAT (Platform): rooms 101, 102, 103 booked May 5; room 102 cancelled May 8. Rooms held now: 101 and 103."
+                },
+                {
+                  "doc_id": "doc_demo_reservations",
+                  "quote": "RES-DSGN (Design): rooms 201, 202 booked May 6; room 203 added May 11. Status: confirmed after the deposit cleared."
+                },
+                {
+                  "doc_id": "doc_demo_reservations",
+                  "quote": "RES-DATA (Data): rooms 301, 302, 303, 304 booked May 7; room 304 cancelled May 13. Rooms held now: 301, 302, 303."
+                },
+                {
+                  "doc_id": "doc_demo_reservations",
+                  "quote": "RES-SALES (Sales): rooms 401, 402, 403 booked May 8 to May 10; the whole reservation was cancelled on May 19."
+                }
+              ]
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3stszL7y+g7ojp7EyEak3WQj4hqcctDTgnMvlopU8sX9mVHxlgOqlJixwqGnL5WyvOKri6oSn95NKZh2vv/hpEw30vZ9DKNEzqNHr6uWxpprq6FMSfD2Nk6Su2rQRut4Uvmk0Pzy+kMmLm/Jnq36mvuVw2NnJjI70zLpddBMSRbTb1tdeq3NExTphsR1+nAbJXJQRayWnMf2XtENQ=="
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

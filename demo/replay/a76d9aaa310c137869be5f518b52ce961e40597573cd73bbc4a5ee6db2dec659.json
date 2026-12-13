@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-04T10:05] Larkspur Labs invited team Platform\n- [2026-05-04T10:05] Larkspur Labs invited team Data\n- [2026-05-04T10:05] Larkspur Labs invited team Design\n- [2026-05-04T10:05] (superseded 2026-05-19T09:30:00.000Z) Larkspur Labs invited team Sales\n- [2026-05-05T09:00] Platform attendee Ana Lopes\n- [2026-05-05T09:00] (superseded 2026-05-08T16:25:00.000Z) Platform attendee Marco Diaz\n- [2026-05-05T09:00] Platform attendee Ken Ito\n- [2026-05-05T09:00] Platform attendee Ruth Okafor\n- [2026-05-05T10:12] RES-PLAT reserved for Platform\n\n## Related events\n- [2026-05-04T10:05] Priya: four teams are invited this year: Platform, Design, Data and Sales.\n- [2026-05-05T09:00] Platform team headcount: Ana Lopes, Marco Diaz, Ken Ito and Ruth Okafor will attend.\n- [2026-05-05T10:12] Reservation RES-PLAT for the Platform team created at Saltmarsh Inn with room 101.\n- [2026-05-05T11:10] Platform wants to run its architecture workshop in the Garden Room on June 19.\n- [2026-05-13T12:00] Ivan asked if the Data team could share the Library with Platform. Platform said yes for the morning.\n- [2026-05-22T11:05] Platform workshop on June 19 now starts at 9:30 in the Library.\n- [2026-05-30T09:00] Ana confirmed the Platform workshop agenda: service boundaries, on-call, and the migration plan.\n\nQuestion: How many people are on the Platform team now?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "There are 3 people currently on the Platform team (Ana Lopes, Ken Ito, and Ruth Okaator; Marco Diaz's attendance was superseded).",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 920,
+      "output_tokens": 30
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

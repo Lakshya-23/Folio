@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-04T10:05] Larkspur Labs invited team Design\n- [2026-05-04T10:05] Larkspur Labs invited team Platform\n- [2026-05-04T10:05] Larkspur Labs invited team Data\n- [2026-05-05T09:00] Platform attendee Ken Ito\n\n## Related events\n- [2026-05-04T09:00] Kickoff: Larkspur Labs will hold its team offsite at the Saltmarsh Inn from June 18 to June 20. Priya Raman is coordinating.\n- [2026-05-04T09:45] Finance: the approved budget for the 2026 offsite is 2500 dollars.\n- [2026-05-04T11:00] Larkspur travel policy reminder: if total offsite spend exceeds the approved budget, VP approval is needed before booking anything more.\n- [2026-05-04T14:00] Finance: total offsite spend is the sum of all payments made for the offsite.\n- [2026-05-10T09:10] Budget rule from finance: total offsite spend is the sum of all payments.\n- [2026-05-11T09:00] Design is hiring an intern, Jae Moon, who will join the offsite.\n- [2026-05-16T11:20] Omar asked if partners can join for dinner. Policy says the offsite is employees only.\n- [2026-06-01T11:00] Jae Moon is excited for the first offsite.\n\nQuestion: Who is coordinating the offsite?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "Priya Raman is coordinating the offsite.",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 781,
+      "output_tokens": 9
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

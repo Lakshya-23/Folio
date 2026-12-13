@@ -1,0 +1,23 @@
+[package]
+name = "folio-derive"
+description = "Folio: Derive engine — rule DSL, rule-to-Cypher compiler, incremental recompute, explain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+folio-core.workspace = true
+folio-graph.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+
+[[bench]]
+name = "derive"
+harness = false

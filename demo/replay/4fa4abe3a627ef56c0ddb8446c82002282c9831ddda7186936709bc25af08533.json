@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-07T09:30] Data attendee Ivan Petrov\n- [2026-05-07T09:30] Data attendee Mei Chen\n- [2026-05-07T09:30] Data attendee Tom Becker\n- [2026-05-07T10:02] RES-DATA reserved for Data\n- [2026-05-07T10:02] RES-DATA has room 301\n- [2026-05-07T10:02] RES-DATA has room 302\n- [2026-05-07T10:02] RES-DATA has room 303\n- [2026-05-07T10:02] (superseded 2026-05-13T15:20:00.000Z) RES-DATA has room 304\n- [2026-05-07T10:05] RES-DATA status confirmed\n\n## Related events\n- [2026-05-07T10:02] Reservation RES-DATA for the Data team created with rooms 301, 302, 303 and 304.\n- [2026-05-07T10:05] RES-DATA status is confirmed.\n- [2026-05-13T15:20] Room 304 on RES-DATA cancelled because the team decided to share rooms.\n\nQuestion: How many rooms does RES-DATA hold now?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "RES-DATA holds 3 rooms now.",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 748,
+      "output_tokens": 9
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

@@ -1,0 +1,626 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a Folio sub-agent. You work on ONE subgoal of a larger task; other sub-agents work on the other subgoals and share the same memory graph with you. Your context is compiled from that graph every turn (the goal and plan, items around your subgoal, derived values, open questions, recalled items, and your last few turns): check what is already known before searching, and use recall(query) to pull in findings of earlier sub-agents.\nMethod:\n- search(query) the corpus and read(doc_id) promising documents. A document is read once per session: if another sub-agent read it, read returns what was filed from it.\n- Record findings as claims with exact quotes from the documents (add_claim); quotes are checked. Record facts with add_fact, policies with add_rule (JSON rule DSL), open questions with add_question.\n- When your subgoal is done, call complete_subgoal(subgoal_id, summary). The summary is all the orchestrator sees of your work besides the graph: state the findings and cite claim ids.\nPrefer acting with tools over talking. Never invent sources.\n\n# Working set\n## Goal and plan\n- Goal: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents. [goal_d000000000000000000000000000009c]\n- - [done] Review room assignments, reservations data, and breakfast policies for the Saltmarsh Inn to determine room allocations and free breakfast eligibility. — result: Reviewed room assignments and reservations data (doc_demo_reservations) [clm_d00000000000000000000000000000ac]: Platform holds 2 rooms (101, 103; room 102 was cancelled); Design holds 3 rooms (201, 202, 203); Data holds 3 rooms (301, 302, 303; room 304 was cancelled); Sales held 3 rooms (401, 402, 403), which were fully cancelled on May 19. Under the Saltmarsh Inn breakfast policy (doc_demo_saltmarsh-breakfast-policy) [clm_d00000000000000000000000000000b3], reservations with 3 or more rooms held at check-in receive free breakfast for the group, while reservations with fewer than 3 rooms pay $22 per person per morning. Therefore, Design (3 rooms) and Data (3 rooms) qualify for free breakfast, whereas Platform (2 rooms) does not and incurs the $22 per person per morning fee. Sales has 0 active rooms. (sub_d000000000000000000000000000009d) [sub_d000000000000000000000000000009d]\n- → [active] Examine catering selections and dietary policy requirements to verify whether catering meets company standards and identify any discrepancies. (sub_d000000000000000000000000000009e) [sub_d000000000000000000000000000009e]\n- - [open] Calculate the total spend against the approved budget, incorporating any budget increases and determining whether VP approval is required. (sub_d000000000000000000000000000009f) [sub_d000000000000000000000000000009f]\n- - [open] Identify and flag all policy issues with specific document citations to compile the final offsite plan. (sub_d00000000000000000000000000000a0) [sub_d00000000000000000000000000000a0]\n\n## Around the active subgoal\n- Claim: Saltmarsh Inn group breakfast policy: Any reservation with 3 or more rooms held at check-in gets free breakfast for the whole group. Reservations with fewer than 3 rooms pay $22 per person per morning. Cancelled rooms do not count. [clm_d00000000000000000000000000000b3]\n- Claim: Room assignments and reservations at Saltmarsh Inn: Platform holds rooms 101 and 103 (2 rooms), Design holds rooms 201, 202, and 203 (3 rooms), Data holds rooms 301, 302, and 303 (3 rooms), and Sales had rooms 401, 402, 403 which were cancelled. [clm_d00000000000000000000000000000ac]\n- Fact: Tom Becker dietary restriction vegan [fact_d000000000000000000000000000009b]\n- Fact: Larkspur Labs approved budget 4000 [fact_d0000000000000000000000000000094]\n- Fact: Lena Park dietary restriction nut allergy [fact_d000000000000000000000000000009a]\n- Fact: Sofia Rossi dietary restriction vegetarian [fact_d0000000000000000000000000000097]\n- Fact: Saltmarsh Inn payment amount 1500 [fact_d000000000000000000000000000008c]\n- Fact: Larkspur Labs location Saltmarsh Inn [fact_d0000000000000000000000000000014]\n- Fact: Ivan Petrov dietary restriction vegetarian [fact_d0000000000000000000000000000095]\n- Fact: Larkspur Labs end date 2026-06-20 [fact_d0000000000000000000000000000017]\n- Fact: Larkspur Labs start date 2026-06-18 [fact_d0000000000000000000000000000016]\n- Fact: Larkspur Labs invited team Design [fact_d000000000000000000000000000001a]\n- Fact: Larkspur Labs invited team Data [fact_d000000000000000000000000000001b]\n- Fact: Ruth Okafor dietary restriction vegetarian [fact_d0000000000000000000000000000080]\n- Fact: Larkspur Labs invited team Platform [fact_d0000000000000000000000000000019]\n- Fact: Tidewater Coaches payment amount 310 [fact_d000000000000000000000000000007b]\n- Fact: RES-PLAT location Saltmarsh Inn [fact_d0000000000000000000000000000022]\n- Fact: Brightlight AV quote amount 260 [fact_d000000000000000000000000000007e]\n- Fact: Saltmarsh Inn payment amount 1200 [fact_d0000000000000000000000000000041]\n- Fact: Mei Chen dietary restriction vegetarian [fact_d0000000000000000000000000000056]\n- Fact: Larkspur Labs coordinator Priya Raman [fact_d0000000000000000000000000000015]\n- Fact: Fennel & Fig quote amount 840 [fact_d000000000000000000000000000006c]\n- Fact: Fennel & Fig payment amount 840 [fact_d0000000000000000000000000000078]\n- Fact: RES-SALES status cancelled [fact_d000000000000000000000000000008e]\n- Fact: RES-DSGN has room 203 [fact_d0000000000000000000000000000072]\n- Fact: RES-PLAT has room 103 [fact_d0000000000000000000000000000025]\n- Fact: RES-DATA has room 303 [fact_d0000000000000000000000000000049]\n- Fact: RES-SALES reserved for Sales [fact_d000000000000000000000000000005a]\n- Fact: RES-DATA status confirmed [fact_d0000000000000000000000000000055]\n- Fact: RES-PLAT has room 101 [fact_d0000000000000000000000000000023]\n- Entity: Larkspur Labs [ent_d0000000000000000000000000000001]\n- Entity: Copperpot [ent_d0000000000000000000000000000054]\n- Fact: RES-DSGN has room 201 [fact_d000000000000000000000000000003d]\n- Fact: RES-DSGN has room 202 [fact_d000000000000000000000000000003e]\n- Fact: RES-DATA reserved for Data [fact_d0000000000000000000000000000046]\n- Fact: RES-DATA has room 301 [fact_d0000000000000000000000000000047]\n- Entity: Tidewater Coaches [ent_d0000000000000000000000000000077]\n- Fact: RES-DATA has room 302 [fact_d0000000000000000000000000000048]\n- Fact: RES-DSGN reserved for Design [fact_d000000000000000000000000000003c]\n- Fact: Data attendee Mei Chen [fact_d0000000000000000000000000000044]\n- Fact: Design attendee Jae Moon [fact_d0000000000000000000000000000071]\n- Fact: Design attendee Lena Park [fact_d0000000000000000000000000000039]\n- Fact: Data attendee Tom Becker [fact_d0000000000000000000000000000045]\n- Fact: RES-DSGN status confirmed [fact_d0000000000000000000000000000042]\n- Fact: RES-PLAT reserved for Platform [fact_d0000000000000000000000000000021]\n- Fact: Design attendee Sofia Rossi [fact_d000000000000000000000000000003b]\n- Entity: Saltmarsh Inn [ent_d0000000000000000000000000000002]\n- Fact: Data attendee Ivan Petrov [fact_d0000000000000000000000000000043]\n- Fact: Platform attendee Ana Lopes [fact_d000000000000000000000000000001d]\n- Entity: Brightlight AV [ent_d000000000000000000000000000007c]\n- Fact: Platform attendee Ken Ito [fact_d000000000000000000000000000001f]\n- Fact: Platform attendee Ruth Okafor [fact_d0000000000000000000000000000020]\n- Entity: 401 [ent_d0000000000000000000000000000053]\n- Entity: 403 [ent_d0000000000000000000000000000067]\n- Fact: Design attendee Omar Haddad [fact_d000000000000000000000000000003a]\n- Entity: Fennel & Fig [ent_d0000000000000000000000000000062]\n- Entity: 402 [ent_d0000000000000000000000000000065]\n- Entity: RES-SALES [ent_d0000000000000000000000000000052]\n- Entity: Platform [ent_d0000000000000000000000000000004]\n- Entity: RES-DATA [ent_d0000000000000000000000000000034]\n- Entity: 201 [ent_d000000000000000000000000000002c]\n- Entity: 102 [ent_d000000000000000000000000000000e]\n- Entity: RES-PLAT [ent_d000000000000000000000000000000c]\n- Entity: 203 [ent_d000000000000000000000000000006a]\n- Entity: 202 [ent_d000000000000000000000000000002d]\n- Entity: 302 [ent_d0000000000000000000000000000036]\n- Entity: 103 [ent_d000000000000000000000000000000f]\n- Entity: 301 [ent_d0000000000000000000000000000035]\n- Entity: 304 [ent_d0000000000000000000000000000038]\n- Entity: RES-DSGN [ent_d000000000000000000000000000002b]\n- Entity: 101 [ent_d000000000000000000000000000000d]\n- Entity: 303 [ent_d0000000000000000000000000000037]\n- Entity: Design [ent_d0000000000000000000000000000005]\n- Entity: Data [ent_d0000000000000000000000000000006]\n- Entity: Sofia Rossi [ent_d000000000000000000000000000002a]\n- Entity: Lena Park [ent_d0000000000000000000000000000028]\n- Entity: Grace Kim [ent_d0000000000000000000000000000050]\n- Entity: Sales [ent_d0000000000000000000000000000007]\n- Entity: Mei Chen [ent_d0000000000000000000000000000031]\n- Entity: Jae Moon [ent_d0000000000000000000000000000068]\n- Entity: Tom Becker [ent_d0000000000000000000000000000032]\n- Entity: Ana Lopes [ent_d0000000000000000000000000000008]\n- Entity: Diego Alvarez [ent_d0000000000000000000000000000051]\n- Entity: Ken Ito [ent_d000000000000000000000000000000a]\n- Entity: Ivan Petrov [ent_d0000000000000000000000000000030]\n- Entity: Priya Raman [ent_d0000000000000000000000000000003]\n- Entity: Ruth Okafor [ent_d000000000000000000000000000000b]\n- Entity: Omar Haddad [ent_d0000000000000000000000000000029]\n- Entity: Marco Diaz [ent_d0000000000000000000000000000009]\n\n## Derived values (computed by rules; call explain(key) for provenance)\n- free_breakfast:RES-SALES = false [der_d0000000000000000000000000000061]\n- total_spend = 3850 [der_d000000000000000000000000000004d]\n- rooms_booked:RES-DATA = 3 [der_d000000000000000000000000000004b]\n- rooms_booked:RES-SALES = 0 [der_d0000000000000000000000000000060]\n- free_breakfast:RES-DSGN = true [der_d000000000000000000000000000004f]\n- rooms_booked:RES-DSGN = 3 [der_d000000000000000000000000000004c]\n- free_breakfast:RES-DATA = true [der_d000000000000000000000000000004e]\n- rooms_booked:RES-PLAT = 2 [der_d0000000000000000000000000000026]\n- free_breakfast:RES-PLAT = false [der_d0000000000000000000000000000027]\n"
+      },
+      {
+        "role": "user",
+        "content": "Overall task: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents.\nYour subgoal (sub_d000000000000000000000000000009e): Examine catering selections and dietary policy requirements to verify whether catering meets company standards and identify any discrepancies.\nWork only on this subgoal, then call complete_subgoal(\"sub_d000000000000000000000000000009e\", summary)."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_642222838757461390",
+            "name": "search",
+            "arguments": {
+              "query": "catering dietary policy"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3th7vtNUyvQ3tiIkTJcXD7PZbQ4Vcs3nSrP39a12Znb1A2/lTQU0aZ9MjS4Psy54/hIxZjpABdd9A2GT+tgxPOsD5CH4LidUPFqCmi99y/ZTnoAG8JlVc8ptrtGWYXFKK4G74ZYi9PZz1QYrb54MDvNSg5vyJm2p2eOBKI8ZkUDYKMPT8T4Ua5N2GXOqbA99yGriHvSR9yivu9g7A=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3th7vtNUyvQ3tiIkTJcXD7PZbQ4Vcs3nSrP39a12Znb1A2/lTQU0aZ9MjS4Psy54/hIxZjpABdd9A2GT+tgxPOsD5CH4LidUPFqCmi99y/ZTnoAG8JlVc8ptrtGWYXFKK4G74ZYi9PZz1QYrb54MDvNSg5vyJm2p2eOBKI8ZkUDYKMPT8T4Ua5N2GXOqbA99yGriHvSR9yivu9g7A=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_642222838757461390",
+                "fn_name": "search",
+                "fn_arguments": {
+                  "query": "catering dietary policy"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3th7vtNUyvQ3tiIkTJcXD7PZbQ4Vcs3nSrP39a12Znb1A2/lTQU0aZ9MjS4Psy54/hIxZjpABdd9A2GT+tgxPOsD5CH4LidUPFqCmi99y/ZTnoAG8JlVc8ptrtGWYXFKK4G74ZYi9PZz1QYrb54MDvNSg5vyJm2p2eOBKI8ZkUDYKMPT8T4Ua5N2GXOqbA99yGriHvSR9yivu9g7A=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "- doc_demo_dietary — Dietary requirements — # Dietary requirements Vegetarian: Mei Chen, Sofia Rossi, Ruth Okafor, Ivan Petrov. Vegan: Tom Becker. Allergy: Lena Park has a nut allergy. …\n- doc_demo_copperpot-catering — Copperpot catering — # Copperpot catering Copperpot serves barbecue buffets for groups of 20 or more. Vegetarian sides only; no vegetarian or vegan mains. Minimum order 900 dollars. …\n- doc_demo_fennel-and-fig — Fennel & Fig catering — # Fennel & Fig catering Fennel & Fig serves seasonal lunches for groups of 8 to 40. …\n- doc_demo_saltmarsh-breakfast-policy — Saltmarsh Inn — group breakfast policy — # Saltmarsh Inn — group breakfast policy Any reservation with 3 or more rooms gets free breakfast for the whole group. …\n- doc_demo_larkspur-travel-policy — Larkspur Labs — travel and offsite policy — # Larkspur Labs — travel and offsite policy Every offsite needs a named coordinator and an approved budget. …\n- doc_demo_expense-policy — Expense policy — # Expense policy Receipts for offsite payments must be filed within 30 days. Refunds are recorded as reversals of the original payment. …\n",
+        "tool_call_id": "call_642222838757461390"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4920971479167112754",
+            "name": "search",
+            "arguments": {
+              "query": "Fennel & Fig menu dietary"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3vMZvLLZ+l0CXfj4M5lwgs8CZHcG1+NAhCoaTCmRlT92HkUKp09weVdmB6ni0HiEFsDGFNIlYQH8SnUxcxCFW0z1aOAgELRqES0gD0GIy6Ca3CzmPvqVx50+gYLvOqVKM+sw1MQM7jjfTsxaGBQOGoxU9HMeyVPClkCUQ07T+oHdRLFky3VmwAb/h/07ebY+MYz+A6Z3Nu7iU8YLg=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3vMZvLLZ+l0CXfj4M5lwgs8CZHcG1+NAhCoaTCmRlT92HkUKp09weVdmB6ni0HiEFsDGFNIlYQH8SnUxcxCFW0z1aOAgELRqES0gD0GIy6Ca3CzmPvqVx50+gYLvOqVKM+sw1MQM7jjfTsxaGBQOGoxU9HMeyVPClkCUQ07T+oHdRLFky3VmwAb/h/07ebY+MYz+A6Z3Nu7iU8YLg=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_4920971479167112754",
+                "fn_name": "search",
+                "fn_arguments": {
+                  "query": "Fennel & Fig menu dietary"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3vMZvLLZ+l0CXfj4M5lwgs8CZHcG1+NAhCoaTCmRlT92HkUKp09weVdmB6ni0HiEFsDGFNIlYQH8SnUxcxCFW0z1aOAgELRqES0gD0GIy6Ca3CzmPvqVx50+gYLvOqVKM+sw1MQM7jjfTsxaGBQOGoxU9HMeyVPClkCUQ07T+oHdRLFky3VmwAb/h/07ebY+MYz+A6Z3Nu7iU8YLg=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "- doc_demo_fennel-and-fig — Fennel & Fig catering — # Fennel & Fig catering Fennel & Fig serves seasonal lunches for groups of 8 to 40. …\n- doc_demo_fennel-and-fig-vegan-confirmation — Fennel & Fig — menu confirmation — # Fennel & Fig — menu confirmation Both lunches (June 19 and June 20) include a vegetarian main and a vegan main, at no extra cost. …\n- doc_demo_allergy-note — Allergy handling — # Allergy handling Lena Park has a nut allergy. Fennel & Fig and the inn's restaurant have both been told and confirmed nut-free meals. …\n- doc_demo_dietary — Dietary requirements — # Dietary requirements Vegetarian: Mei Chen, Sofia Rossi, Ruth Okafor, Ivan Petrov. Vegan: Tom Becker. Allergy: Lena Park has a nut allergy. …\n- doc_demo_offsite-budget-memo — Offsite budget memo (finance) — # Offsite budget memo (finance) Approved offsite budget: 2500 dollars, raised to 4000 dollars on May 20 with VP of Operations approval. …\n- doc_demo_restaurant-dinner — Saltmarsh Inn restaurant — # Saltmarsh Inn restaurant Dinner on June 18 at 7 pm for the group, included in the room rate. Vegan and nut-free dishes on request. …\n",
+        "tool_call_id": "call_4920971479167112754"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_5317629932530864985",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_fennel-and-fig"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3v/WNAoipWOmKIebtHLgikkQXEtMPEWs2em+JITnYdlSU/0XyUwerw3WfONFz+TZEvqhMbW7yF2/9Yxoxx7FR60EkJmOIAHGl07emGJHwYeffbBw766yBYOREylB2mi8DUmZbJNdwef6ALl3g6OAyYsmpIdxanKOYkctnhx+DMKLTNL8CuBOQBnMtw2I+UPDFGjPLOf6flh2YExqA=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3v/WNAoipWOmKIebtHLgikkQXEtMPEWs2em+JITnYdlSU/0XyUwerw3WfONFz+TZEvqhMbW7yF2/9Yxoxx7FR60EkJmOIAHGl07emGJHwYeffbBw766yBYOREylB2mi8DUmZbJNdwef6ALl3g6OAyYsmpIdxanKOYkctnhx+DMKLTNL8CuBOQBnMtw2I+UPDFGjPLOf6flh2YExqA=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_5317629932530864985",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_fennel-and-fig"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3v/WNAoipWOmKIebtHLgikkQXEtMPEWs2em+JITnYdlSU/0XyUwerw3WfONFz+TZEvqhMbW7yF2/9Yxoxx7FR60EkJmOIAHGl07emGJHwYeffbBw766yBYOREylB2mi8DUmZbJNdwef6ALl3g6OAyYsmpIdxanKOYkctnhx+DMKLTNL8CuBOQBnMtw2I+UPDFGjPLOf6flh2YExqA=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Fennel & Fig catering (doc_demo_fennel-and-fig)\n# Fennel & Fig catering\n\nFennel & Fig serves seasonal lunches for groups of 8 to 40.\nEvery menu includes a vegetarian main; vegan mains are available on request at no extra cost.\nStandard quote: 420 dollars per lunch for a group of up to 15.\n",
+        "tool_call_id": "call_5317629932530864985"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3982973050357234778",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_fennel-and-fig-vegan-confirmation"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3vyy4yQr2URLL5eB0w9wjbDvFV2iYKdhWScAruknm/yvXPoSo0l4VoVDCsi9kgvjX3ASdMaXs8a0fMFNyCADpSlg2bxCc/3dsKbBCC2y8kXWqkiEUdL/1zB4r7CbCcmpRfcqSqUlcJxKZZaIt3LE6H2yY1u7eFJfqHD60dJBOu8311FdXFYK37uILZ+2XlzqsSuBpci7wS536ZcJQ=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3vyy4yQr2URLL5eB0w9wjbDvFV2iYKdhWScAruknm/yvXPoSo0l4VoVDCsi9kgvjX3ASdMaXs8a0fMFNyCADpSlg2bxCc/3dsKbBCC2y8kXWqkiEUdL/1zB4r7CbCcmpRfcqSqUlcJxKZZaIt3LE6H2yY1u7eFJfqHD60dJBOu8311FdXFYK37uILZ+2XlzqsSuBpci7wS536ZcJQ=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_3982973050357234778",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_fennel-and-fig-vegan-confirmation"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3vyy4yQr2URLL5eB0w9wjbDvFV2iYKdhWScAruknm/yvXPoSo0l4VoVDCsi9kgvjX3ASdMaXs8a0fMFNyCADpSlg2bxCc/3dsKbBCC2y8kXWqkiEUdL/1zB4r7CbCcmpRfcqSqUlcJxKZZaIt3LE6H2yY1u7eFJfqHD60dJBOu8311FdXFYK37uILZ+2XlzqsSuBpci7wS536ZcJQ=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Fennel & Fig — menu confirmation (doc_demo_fennel-and-fig-vegan-confirmation)\n# Fennel & Fig — menu confirmation\n\nBoth lunches (June 19 and June 20) include a vegetarian main and a vegan main, at no extra cost.\nAll dishes are labelled with allergens; a nut-free lunch is prepared for one guest.\nDelivery at 12:30 each day.\n",
+        "tool_call_id": "call_3982973050357234778"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4638839111841567339",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_allergy-note"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3vpaAXPia2UHdkffiBOmda8XqOkikiTYHh3lPCPA9n0tK4nYWJPlILk3XWAstOjTX14FuokSV8GeI2NM7vZr1095WbDXWucbxz1/Ed1zE1eOCCj51bo4snv/TE/h6nU4NByFU9Qf/JNFzC8eG3LtwOTuEEXq0NKZFVgo2hyrJ+5KSffPxK/z2rPso++IVFQh9AKGEbN1kk5arD7XA=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3vpaAXPia2UHdkffiBOmda8XqOkikiTYHh3lPCPA9n0tK4nYWJPlILk3XWAstOjTX14FuokSV8GeI2NM7vZr1095WbDXWucbxz1/Ed1zE1eOCCj51bo4snv/TE/h6nU4NByFU9Qf/JNFzC8eG3LtwOTuEEXq0NKZFVgo2hyrJ+5KSffPxK/z2rPso++IVFQh9AKGEbN1kk5arD7XA=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_4638839111841567339",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_allergy-note"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3vpaAXPia2UHdkffiBOmda8XqOkikiTYHh3lPCPA9n0tK4nYWJPlILk3XWAstOjTX14FuokSV8GeI2NM7vZr1095WbDXWucbxz1/Ed1zE1eOCCj51bo4snv/TE/h6nU4NByFU9Qf/JNFzC8eG3LtwOTuEEXq0NKZFVgo2hyrJ+5KSffPxK/z2rPso++IVFQh9AKGEbN1kk5arD7XA=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Allergy handling (doc_demo_allergy-note)\n# Allergy handling\n\nLena Park has a nut allergy. Fennel & Fig and the inn's restaurant have both been told and confirmed nut-free meals.\n",
+        "tool_call_id": "call_4638839111841567339"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4434051087805672699",
+            "name": "search",
+            "arguments": {
+              "query": "catering policy dietary policy"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3sZGceHdQV/MSJ4Q7He3Rp95ZTthoS3ssIubVtol9WxYhxWb0fg6CBl7OqetcffXbXSvO9av/35+R6xidKZ76p9NxAxpETYExTdDsWOQZqwUqCXlj4bGmD1iJVp+ZsmrgSIGSnqGYvdzJz8Oi0vtJMGBUMiG/RNNhpGlHctizMxwuDqoSJEKvcMhBvn4GLspnDbL6n55kJU5bmihw=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3sZGceHdQV/MSJ4Q7He3Rp95ZTthoS3ssIubVtol9WxYhxWb0fg6CBl7OqetcffXbXSvO9av/35+R6xidKZ76p9NxAxpETYExTdDsWOQZqwUqCXlj4bGmD1iJVp+ZsmrgSIGSnqGYvdzJz8Oi0vtJMGBUMiG/RNNhpGlHctizMxwuDqoSJEKvcMhBvn4GLspnDbL6n55kJU5bmihw=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_4434051087805672699",
+                "fn_name": "search",
+                "fn_arguments": {
+                  "query": "catering policy dietary policy"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3sZGceHdQV/MSJ4Q7He3Rp95ZTthoS3ssIubVtol9WxYhxWb0fg6CBl7OqetcffXbXSvO9av/35+R6xidKZ76p9NxAxpETYExTdDsWOQZqwUqCXlj4bGmD1iJVp+ZsmrgSIGSnqGYvdzJz8Oi0vtJMGBUMiG/RNNhpGlHctizMxwuDqoSJEKvcMhBvn4GLspnDbL6n55kJU5bmihw=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "You already searched \"catering dietary policy\". Remembered results:\n- doc_demo_dietary — Dietary requirements\n- doc_demo_copperpot-catering — Copperpot catering\n- doc_demo_fennel-and-fig — Fennel & Fig catering\n- doc_demo_saltmarsh-breakfast-policy — Saltmarsh Inn — group breakfast policy\n- doc_demo_larkspur-travel-policy — Larkspur Labs — travel and offsite policy\n- doc_demo_expense-policy — Expense policy\nTry something new instead:\nReturned by searches but never read: Saltmarsh Inn — late checkout (doc_demo_saltmarsh-late-checkout); Saltmarsh Inn restaurant (doc_demo_restaurant-dinner); Saltmarsh Inn — venue guide (doc_demo_saltmarsh-inn); Saltmarsh Inn — cancellation policy (doc_demo_saltmarsh-cancellation-policy); Expense policy (doc_demo_expense-policy)\nDocuments no search has surfaced yet: Offsite agenda (draft from Priya) (doc_demo_agenda); Brightlight AV (doc_demo_brightlight-av); Budget increase approval (VP of Operations) (doc_demo_budget-increase-approval); Coastal hike (doc_demo_coastal-hike); Data team note (doc_demo_data-team-note)\nEntities you have not searched for: Larkspur Labs, Priya Raman, Platform, Design, Data\n",
+        "tool_call_id": "call_4434051087805672699"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_5871999534070170704",
+            "name": "search",
+            "arguments": {
+              "query": "larkspur travel policy catering food"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3v+LEVgMM3ztNmoF4FYVJ23gCyEG4IJIOPT3c1r+j/pz4LvewJ7MHSlyOaX9PfetJmMRXukFB4wVv2HM87dQIy1TW28jGHYaDSyPOzfLJap2u3NBmzOjvM6+yOlCjK1URN1CULK669fvMJrflRgKDPludWbnJi3mHzOzlOtWcMGbtbGjjvRvtIeANABMavb2ULpYoV6x6Psaf01xg=="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqMBCqABAVjVB3v+LEVgMM3ztNmoF4FYVJ23gCyEG4IJIOPT3c1r+j/pz4LvewJ7MHSlyOaX9PfetJmMRXukFB4wVv2HM87dQIy1TW28jGHYaDSyPOzfLJap2u3NBmzOjvM6+yOlCjK1URN1CULK669fvMJrflRgKDPludWbnJi3mHzOzlOtWcMGbtbGjjvRvtIeANABMavb2ULpYoV6x6Psaf01xg=="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_5871999534070170704",
+                "fn_name": "search",
+                "fn_arguments": {
+                  "query": "larkspur travel policy catering food"
+                },
+                "thought_signatures": [
+                  "EqMBCqABAVjVB3v+LEVgMM3ztNmoF4FYVJ23gCyEG4IJIOPT3c1r+j/pz4LvewJ7MHSlyOaX9PfetJmMRXukFB4wVv2HM87dQIy1TW28jGHYaDSyPOzfLJap2u3NBmzOjvM6+yOlCjK1URN1CULK669fvMJrflRgKDPludWbnJi3mHzOzlOtWcMGbtbGjjvRvtIeANABMavb2ULpYoV6x6Psaf01xg=="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "- doc_demo_larkspur-travel-policy — Larkspur Labs — travel and offsite policy — # Larkspur Labs — travel and offsite policy Every offsite needs a named coordinator and an approved budget. …\n- doc_demo_copperpot-catering — Copperpot catering — # Copperpot catering Copperpot serves barbecue buffets for groups of 20 or more. Vegetarian sides only; no vegetarian or vegan mains. Minimum order 900 dollars. …\n- doc_demo_fennel-and-fig — Fennel & Fig catering — # Fennel & Fig catering Fennel & Fig serves seasonal lunches for groups of 8 to 40. …\n- doc_demo_agenda — Offsite agenda (draft from Priya) — # Offsite agenda (draft from Priya) June 18: bus leaves the Larkspur office at 10 am; check-in from 3 pm; dinner at the inn at 7 pm. …\n- doc_demo_fennel-and-fig-vegan-confirmation — Fennel & Fig — menu confirmation — # Fennel & Fig — menu confirmation Both lunches (June 19 and June 20) include a vegetarian main and a vegan main, at no extra cost. …\n- doc_demo_saltmarsh-breakfast-policy — Saltmarsh Inn — group breakfast policy — # Saltmarsh Inn — group breakfast policy Any reservation with 3 or more rooms gets free breakfast for the whole group. …\n",
+        "tool_call_id": "call_5871999534070170704"
+      }
+    ],
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the document corpus. Repeated or near-duplicate searches return remembered results.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "read",
+        "description": "Read a document by id (once per session; later reads return what was filed from it).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "doc_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "doc_id"
+          ]
+        }
+      },
+      {
+        "name": "recall",
+        "description": "Retrieve filed knowledge (facts, derived values, claims, artifacts, docs) from memory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "k": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "add_fact",
+        "description": "Record an atomic fact (subject, predicate, object/value). functional=true if the subject has one value for the predicate at a time.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            },
+            "value_num": {
+              "type": "number"
+            },
+            "entity_type": {
+              "type": "string"
+            },
+            "functional": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate"
+          ]
+        }
+      },
+      {
+        "name": "retract_fact",
+        "description": "Retract an earlier fact (cancellation, correction).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate"
+          ]
+        }
+      },
+      {
+        "name": "add_claim",
+        "description": "Record a finding with evidence quotes copied exactly from documents.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "doc_id": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "doc_id",
+                  "quote"
+                ]
+              }
+            }
+          },
+          "required": [
+            "text",
+            "evidence"
+          ]
+        }
+      },
+      {
+        "name": "contradict_claim",
+        "description": "Attach evidence that contradicts a claim.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "doc_id": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "doc_id",
+            "quote"
+          ]
+        }
+      },
+      {
+        "name": "add_question",
+        "description": "Add an open question to the frontier.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "answer_question",
+        "description": "Mark a question answered by a claim.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "question_id": {
+              "type": "string"
+            },
+            "claim_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "question_id",
+            "claim_id"
+          ]
+        }
+      },
+      {
+        "name": "add_rule",
+        "description": "Add a derivation rule (JSON rule DSL: kinds count|sum|min|max|avg|latest|exists|window|expr).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "type": "object"
+            },
+            "source_text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "spec"
+          ]
+        }
+      },
+      {
+        "name": "derive",
+        "description": "Current value of a derived key.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      {
+        "name": "explain",
+        "description": "Derivation tree of a derived key (inputs down to facts and sources).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      {
+        "name": "mark_dead_end",
+        "description": "Mark a document, query or subgoal as a dead end so it is not revisited.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "target_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "complete_subgoal",
+        "description": "Close a subgoal with a short result summary.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subgoal_id": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subgoal_id",
+            "summary"
+          ]
+        }
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_4148163383512791083",
+        "name": "read",
+        "arguments": {
+          "doc_id": "doc_demo_larkspur-travel-policy"
+        },
+        "thought_signatures": [
+          "EqMBCqABAVjVB3vzjq1mHGb939DUPkOSO4WWhtZscugz5D7ITbKf5q1f9ofNplTPfR7JlZaTOdd/7zEqo6QksYTFi7vk1tkXJYQWBDBl3M6Z++APF/yKWfJD0K9mvn4N/tsi8SXffru/pmfG1PhrfTATzZGo4hSBG7NVSWJkC8LEoUY2B85FZsWQjjPhY9ANFa+gM9vRZuiHuYVT1wEubjd8Ef/YeQ=="
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 8488,
+      "output_tokens": 26
+    },
+    "model": "gemini/gemini-3.5-flash-lite",
+    "provider_raw": {
+      "role": "Assistant",
+      "content": [
+        {
+          "ThoughtSignature": "EqMBCqABAVjVB3vzjq1mHGb939DUPkOSO4WWhtZscugz5D7ITbKf5q1f9ofNplTPfR7JlZaTOdd/7zEqo6QksYTFi7vk1tkXJYQWBDBl3M6Z++APF/yKWfJD0K9mvn4N/tsi8SXffru/pmfG1PhrfTATzZGo4hSBG7NVSWJkC8LEoUY2B85FZsWQjjPhY9ANFa+gM9vRZuiHuYVT1wEubjd8Ef/YeQ=="
+        },
+        {
+          "ToolCall": {
+            "call_id": "call_4148163383512791083",
+            "fn_name": "read",
+            "fn_arguments": {
+              "doc_id": "doc_demo_larkspur-travel-policy"
+            },
+            "thought_signatures": [
+              "EqMBCqABAVjVB3vzjq1mHGb939DUPkOSO4WWhtZscugz5D7ITbKf5q1f9ofNplTPfR7JlZaTOdd/7zEqo6QksYTFi7vk1tkXJYQWBDBl3M6Z++APF/yKWfJD0K9mvn4N/tsi8SXffru/pmfG1PhrfTATzZGo4hSBG7NVSWJkC8LEoUY2B85FZsWQjjPhY9ANFa+gM9vRZuiHuYVT1wEubjd8Ef/YeQ=="
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

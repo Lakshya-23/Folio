@@ -1,0 +1,19 @@
+[package]
+name = "folio-llm"
+description = "Folio: LlmProvider trait, genai adapter, mock + replay providers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+folio-core.workspace = true
+genai.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+async-trait.workspace = true
+tokio.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tracing.workspace = true

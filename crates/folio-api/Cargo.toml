@@ -1,0 +1,26 @@
+[package]
+name = "folio-api"
+description = "Folio: HTTP API and SSE"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+folio-core.workspace = true
+folio-agents.workspace = true
+folio-graph.workspace = true
+folio-derive.workspace = true
+folio-mcp.workspace = true
+futures.workspace = true
+tokio-stream.workspace = true
+axum.workspace = true
+tower-http.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+folio-llm.workspace = true
+folio-obs.workspace = true
+folio-context.workspace = true
+toml_edit.workspace = true

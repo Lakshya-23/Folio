@@ -12,6 +12,15 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Rust workspace, benchmark, demo data and local state:
+    "target/**",
+    "crates/**",
+    "bench/**",
+    "demo/**",
+    "data/**",
+    "docs/**",
+    ".folio/**",
+    "traces/**",
   ]),
 ]);
 

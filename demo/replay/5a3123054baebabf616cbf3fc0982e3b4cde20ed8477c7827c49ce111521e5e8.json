@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-05T10:12] RES-PLAT reserved for Platform\n- [2026-05-05T10:12] RES-PLAT location Saltmarsh Inn\n- [2026-05-05T10:12] RES-PLAT has room 101\n- [2026-05-05T10:14] (superseded 2026-05-08T16:20:00.000Z) RES-PLAT has room 102\n- [2026-05-05T10:15] RES-PLAT has room 103\n\n## Related events\n- [2026-05-05T10:12] Reservation RES-PLAT for the Platform team created at Saltmarsh Inn with room 101.\n- [2026-05-05T10:14] Room 102 added to reservation RES-PLAT.\n- [2026-05-05T10:15] Room 103 added to reservation RES-PLAT.\n- [2026-05-06T14:02] Reservation RES-DSGN for the Design team created with rooms 201 and 202.\n- [2026-05-19T09:45] Reservation RES-SALES cancelled in full; rooms 401, 402 and 403 released.\n\nQuestion: How many rooms does reservation RES-PLAT hold now?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "Reservation RES-PLAT holds 2 rooms now.",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 726,
+      "output_tokens": 10
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

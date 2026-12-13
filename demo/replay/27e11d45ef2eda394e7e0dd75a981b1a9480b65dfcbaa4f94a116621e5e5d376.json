@@ -1,0 +1,462 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a Folio sub-agent. You work on ONE subgoal of a larger task; other sub-agents work on the other subgoals and share the same memory graph with you. Your context is compiled from that graph every turn (the goal and plan, items around your subgoal, derived values, open questions, recalled items, and your last few turns): check what is already known before searching, and use recall(query) to pull in findings of earlier sub-agents.\nMethod:\n- search(query) the corpus and read(doc_id) promising documents. A document is read once per session: if another sub-agent read it, read returns what was filed from it.\n- Record findings as claims with exact quotes from the documents (add_claim); quotes are checked. Record facts with add_fact, policies with add_rule (JSON rule DSL), open questions with add_question.\n- When your subgoal is done, call complete_subgoal(subgoal_id, summary). The summary is all the orchestrator sees of your work besides the graph: state the findings and cite claim ids.\nPrefer acting with tools over talking. Never invent sources.\n\n# Working set\n## Goal and plan\n- Goal: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents. [goal_d000000000000000000000000000009c]\n- - [done] Review room assignments, reservations data, and breakfast policies for the Saltmarsh Inn to determine room allocations and free breakfast eligibility. — result: Reviewed room assignments and reservations data (doc_demo_reservations) [clm_d00000000000000000000000000000ac]: Platform holds 2 rooms (101, 103; room 102 was cancelled); Design holds 3 rooms (201, 202, 203); Data holds 3 rooms (301, 302, 303; room 304 was cancelled); Sales held 3 rooms (401, 402, 403), which were fully cancelled on May 19. Under the Saltmarsh Inn breakfast policy (doc_demo_saltmarsh-breakfast-policy) [clm_d00000000000000000000000000000b3], reservations with 3 or more rooms held at check-in receive free breakfast for the group, while reservations with fewer than 3 rooms pay $22 per person per morning. Therefore, Design (3 rooms) and Data (3 rooms) qualify for free breakfast, whereas Platform (2 rooms) does not and incurs the $22 per person per morning fee. Sales has 0 active rooms. (sub_d000000000000000000000000000009d) [sub_d000000000000000000000000000009d]\n- - [failed] Examine catering selections and dietary policy requirements to verify whether catering meets company standards and identify any discrepancies. — result: (incomplete after 10 turns)  (sub_d000000000000000000000000000009e) [sub_d000000000000000000000000000009e]\n- → [active] Calculate the total spend against the approved budget, incorporating any budget increases and determining whether VP approval is required. (sub_d000000000000000000000000000009f) [sub_d000000000000000000000000000009f]\n- - [open] Identify and flag all policy issues with specific document citations to compile the final offsite plan. (sub_d00000000000000000000000000000a0) [sub_d00000000000000000000000000000a0]\n\n## Around the active subgoal\n- Claim: Saltmarsh Inn group breakfast policy: Any reservation with 3 or more rooms held at check-in gets free breakfast for the whole group. Reservations with fewer than 3 rooms pay $22 per person per morning. Cancelled rooms do not count. [clm_d00000000000000000000000000000b3]\n- Claim: Catering provided by Fennel & Fig for June 19 and June 20 includes both vegetarian and vegan mains at no extra cost, and nut-free meals have been confirmed for Lena Park's allergy, satisfying Larkspur Labs dietary policy. [clm_d00000000000000000000000000000d3]\n- Claim: Room assignments and reservations at Saltmarsh Inn: Platform holds rooms 101 and 103 (2 rooms), Design holds rooms 201, 202, and 203 (3 rooms), Data holds rooms 301, 302, and 303 (3 rooms), and Sales had rooms 401, 402, 403 which were cancelled. [clm_d00000000000000000000000000000ac]\n- Claim: Larkspur Labs travel and offsite policy requires that vegetarian and vegan options must be available at every catered meal. [clm_d00000000000000000000000000000cf]\n- Fact: Larkspur Labs approved budget 4000 [fact_d0000000000000000000000000000094]\n- Fact: Saltmarsh Inn payment amount 1500 [fact_d000000000000000000000000000008c]\n- Fact: Tidewater Coaches payment amount 310 [fact_d000000000000000000000000000007b]\n- Fact: Fennel & Fig payment amount 840 [fact_d0000000000000000000000000000078]\n- Fact: Saltmarsh Inn payment amount 1200 [fact_d0000000000000000000000000000041]\n- Fact: Lena Park dietary restriction nut allergy [fact_d000000000000000000000000000009a]\n- Fact: Tom Becker dietary restriction vegan [fact_d000000000000000000000000000009b]\n- Fact: Larkspur Labs location Saltmarsh Inn [fact_d0000000000000000000000000000014]\n- Fact: Fennel & Fig quote amount 840 [fact_d000000000000000000000000000006c]\n- Fact: Brightlight AV quote amount 260 [fact_d000000000000000000000000000007e]\n- Fact: Sofia Rossi dietary restriction vegetarian [fact_d0000000000000000000000000000097]\n- Fact: Larkspur Labs end date 2026-06-20 [fact_d0000000000000000000000000000017]\n- Fact: Larkspur Labs start date 2026-06-18 [fact_d0000000000000000000000000000016]\n- Fact: RES-PLAT location Saltmarsh Inn [fact_d0000000000000000000000000000022]\n- Fact: Larkspur Labs invited team Data [fact_d000000000000000000000000000001b]\n- Fact: Larkspur Labs invited team Design [fact_d000000000000000000000000000001a]\n- Fact: Larkspur Labs invited team Platform [fact_d0000000000000000000000000000019]\n- Fact: RES-SALES status cancelled [fact_d000000000000000000000000000008e]\n- Fact: RES-SALES reserved for Sales [fact_d000000000000000000000000000005a]\n- Fact: RES-DSGN has room 203 [fact_d0000000000000000000000000000072]\n- Fact: RES-PLAT has room 103 [fact_d0000000000000000000000000000025]\n- Fact: Ivan Petrov dietary restriction vegetarian [fact_d0000000000000000000000000000095]\n- Fact: RES-PLAT has room 101 [fact_d0000000000000000000000000000023]\n- Fact: RES-DATA has room 303 [fact_d0000000000000000000000000000049]\n- Fact: Larkspur Labs coordinator Priya Raman [fact_d0000000000000000000000000000015]\n- Fact: RES-DSGN has room 201 [fact_d000000000000000000000000000003d]\n- Fact: RES-DSGN has room 202 [fact_d000000000000000000000000000003e]\n- Fact: RES-DATA has room 301 [fact_d0000000000000000000000000000047]\n- Fact: RES-DATA reserved for Data [fact_d0000000000000000000000000000046]\n- Entity: Tidewater Coaches [ent_d0000000000000000000000000000077]\n- Fact: Ruth Okafor dietary restriction vegetarian [fact_d0000000000000000000000000000080]\n- Fact: RES-DATA has room 302 [fact_d0000000000000000000000000000048]\n- Fact: RES-DATA status confirmed [fact_d0000000000000000000000000000055]\n- Fact: RES-DSGN reserved for Design [fact_d000000000000000000000000000003c]\n- Fact: RES-PLAT reserved for Platform [fact_d0000000000000000000000000000021]\n- Fact: Data attendee Tom Becker [fact_d0000000000000000000000000000045]\n- Fact: Data attendee Mei Chen [fact_d0000000000000000000000000000044]\n- Fact: Design attendee Lena Park [fact_d0000000000000000000000000000039]\n- Fact: Design attendee Jae Moon [fact_d0000000000000000000000000000071]\n- Fact: RES-DSGN status confirmed [fact_d0000000000000000000000000000042]\n- Fact: Mei Chen dietary restriction vegetarian [fact_d0000000000000000000000000000056]\n- Fact: Design attendee Sofia Rossi [fact_d000000000000000000000000000003b]\n- Entity: Larkspur Labs [ent_d0000000000000000000000000000001]\n- Fact: Platform attendee Ken Ito [fact_d000000000000000000000000000001f]\n- Fact: Data attendee Ivan Petrov [fact_d0000000000000000000000000000043]\n- Fact: Platform attendee Ana Lopes [fact_d000000000000000000000000000001d]\n- Fact: Platform attendee Ruth Okafor [fact_d0000000000000000000000000000020]\n- Entity: Saltmarsh Inn [ent_d0000000000000000000000000000002]\n- Entity: 403 [ent_d0000000000000000000000000000067]\n- Entity: 401 [ent_d0000000000000000000000000000053]\n- Entity: Brightlight AV [ent_d000000000000000000000000000007c]\n- Entity: Fennel & Fig [ent_d0000000000000000000000000000062]\n- Entity: RES-SALES [ent_d0000000000000000000000000000052]\n- Fact: Design attendee Omar Haddad [fact_d000000000000000000000000000003a]\n- Entity: Copperpot [ent_d0000000000000000000000000000054]\n- Entity: 201 [ent_d000000000000000000000000000002c]\n- Entity: RES-PLAT [ent_d000000000000000000000000000000c]\n- Entity: RES-DATA [ent_d0000000000000000000000000000034]\n- Entity: 402 [ent_d0000000000000000000000000000065]\n- Entity: 102 [ent_d000000000000000000000000000000e]\n- Entity: 203 [ent_d000000000000000000000000000006a]\n- Entity: 302 [ent_d0000000000000000000000000000036]\n- Entity: Platform [ent_d0000000000000000000000000000004]\n- Entity: 202 [ent_d000000000000000000000000000002d]\n- Entity: 301 [ent_d0000000000000000000000000000035]\n- Entity: Sales [ent_d0000000000000000000000000000007]\n- Entity: RES-DSGN [ent_d000000000000000000000000000002b]\n- Entity: 303 [ent_d0000000000000000000000000000037]\n- Entity: 103 [ent_d000000000000000000000000000000f]\n- Entity: 101 [ent_d000000000000000000000000000000d]\n- Entity: 304 [ent_d0000000000000000000000000000038]\n- Entity: Data [ent_d0000000000000000000000000000006]\n- Entity: Sofia Rossi [ent_d000000000000000000000000000002a]\n- Entity: Grace Kim [ent_d0000000000000000000000000000050]\n- Entity: Design [ent_d0000000000000000000000000000005]\n- Entity: Lena Park [ent_d0000000000000000000000000000028]\n- Entity: Jae Moon [ent_d0000000000000000000000000000068]\n- Entity: Tom Becker [ent_d0000000000000000000000000000032]\n- Entity: Ken Ito [ent_d000000000000000000000000000000a]\n- Entity: Diego Alvarez [ent_d0000000000000000000000000000051]\n- Entity: Mei Chen [ent_d0000000000000000000000000000031]\n- Entity: Ana Lopes [ent_d0000000000000000000000000000008]\n- Entity: Priya Raman [ent_d0000000000000000000000000000003]\n- Entity: Ruth Okafor [ent_d000000000000000000000000000000b]\n- Entity: Omar Haddad [ent_d0000000000000000000000000000029]\n- Entity: Ivan Petrov [ent_d0000000000000000000000000000030]\n- Entity: Marco Diaz [ent_d0000000000000000000000000000009]\n\n## Derived values (computed by rules; call explain(key) for provenance)\n- total_spend = 3850 [der_d000000000000000000000000000004d]\n- free_breakfast:RES-SALES = false [der_d0000000000000000000000000000061]\n- rooms_booked:RES-DATA = 3 [der_d000000000000000000000000000004b]\n- rooms_booked:RES-SALES = 0 [der_d0000000000000000000000000000060]\n- rooms_booked:RES-DSGN = 3 [der_d000000000000000000000000000004c]\n- rooms_booked:RES-PLAT = 2 [der_d0000000000000000000000000000026]\n- free_breakfast:RES-DSGN = true [der_d000000000000000000000000000004f]\n- free_breakfast:RES-PLAT = false [der_d0000000000000000000000000000027]\n- free_breakfast:RES-DATA = true [der_d000000000000000000000000000004e]\n"
+      },
+      {
+        "role": "user",
+        "content": "Overall task: Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents.\nYour subgoal (sub_d000000000000000000000000000009f): Calculate the total spend against the approved budget, incorporating any budget increases and determining whether VP approval is required.\nWork only on this subgoal, then call complete_subgoal(\"sub_d000000000000000000000000000009f\", summary)."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_11798014158500045023",
+            "name": "search",
+            "arguments": {
+              "query": "budget VP approval increase Saltmarsh Inn offsite"
+            },
+            "thought_signatures": [
+              "EqQBCqEBAVjVB3s2o1cTuV1mbuz7W4l5QDzfRiJegB7QT1lSMp7MyR6su8Gt/3SzDgN3DOZrdNhCkt1Vuxuw0W59kIRCsaJpSBFGOzPhdq95Z88FNEJTukV2J5THCCsbfMYdKdCu/kc8MBrkIFaUnhwybyNL8svmdlOef9RspQOASYqpYNNG74F3WYKY5bgfgnVLbNxrSAzFAyp62EW1U/P8U9r2R7g="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqQBCqEBAVjVB3s2o1cTuV1mbuz7W4l5QDzfRiJegB7QT1lSMp7MyR6su8Gt/3SzDgN3DOZrdNhCkt1Vuxuw0W59kIRCsaJpSBFGOzPhdq95Z88FNEJTukV2J5THCCsbfMYdKdCu/kc8MBrkIFaUnhwybyNL8svmdlOef9RspQOASYqpYNNG74F3WYKY5bgfgnVLbNxrSAzFAyp62EW1U/P8U9r2R7g="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_11798014158500045023",
+                "fn_name": "search",
+                "fn_arguments": {
+                  "query": "budget VP approval increase Saltmarsh Inn offsite"
+                },
+                "thought_signatures": [
+                  "EqQBCqEBAVjVB3s2o1cTuV1mbuz7W4l5QDzfRiJegB7QT1lSMp7MyR6su8Gt/3SzDgN3DOZrdNhCkt1Vuxuw0W59kIRCsaJpSBFGOzPhdq95Z88FNEJTukV2J5THCCsbfMYdKdCu/kc8MBrkIFaUnhwybyNL8svmdlOef9RspQOASYqpYNNG74F3WYKY5bgfgnVLbNxrSAzFAyp62EW1U/P8U9r2R7g="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "- doc_demo_budget-increase-approval — Budget increase approval (VP of Operations) — # Budget increase approval (VP of Operations) On May 20 the VP of Operations approved raising the 2026 offsite budget from 2500 to 4000 dollars, …\n- doc_demo_offsite-budget-memo — Offsite budget memo (finance) — # Offsite budget memo (finance) Approved offsite budget: 2500 dollars, raised to 4000 dollars on May 20 with VP of Operations approval. …\n- doc_demo_larkspur-travel-policy — Larkspur Labs — travel and offsite policy — # Larkspur Labs — travel and offsite policy Every offsite needs a named coordinator and an approved budget. …\n- doc_demo_saltmarsh-cancellation-policy — Saltmarsh Inn — cancellation policy — # Saltmarsh Inn — cancellation policy Rooms can be cancelled free of charge up to 14 days before arrival. Later cancellations are charged one night per room. …\n- doc_demo_saltmarsh-breakfast-policy — Saltmarsh Inn — group breakfast policy — # Saltmarsh Inn — group breakfast policy Any reservation with 3 or more rooms gets free breakfast for the whole group. …\n- doc_demo_vp-approval-process — VP approval process — # VP approval process Requests go to the VP of Operations by email with the current spend and the new budget asked for. …\n",
+        "tool_call_id": "call_11798014158500045023"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_1784182489211499280",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_budget-increase-approval"
+            },
+            "thought_signatures": [
+              "EqQBCqEBAVjVB3uE4IThq1hzPq1sBZxMdpikcs3ONaugO8MFyTY93R2+7jcRgif6QEWGFnwT7KZSgZVjGrP0LZZI3IzziBWEaTpkZqNYwUFDZV3YGH7utDxls7MCY6bB40m/NOUYx0vSCQTB90j70eew1/nMua8sWf8T6oHJV2ZYyeVFjp8tBIAbRjQsp03T8uylcJFi5DqYgAsChf35D+UlNgvegPw="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqQBCqEBAVjVB3uE4IThq1hzPq1sBZxMdpikcs3ONaugO8MFyTY93R2+7jcRgif6QEWGFnwT7KZSgZVjGrP0LZZI3IzziBWEaTpkZqNYwUFDZV3YGH7utDxls7MCY6bB40m/NOUYx0vSCQTB90j70eew1/nMua8sWf8T6oHJV2ZYyeVFjp8tBIAbRjQsp03T8uylcJFi5DqYgAsChf35D+UlNgvegPw="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_1784182489211499280",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_budget-increase-approval"
+                },
+                "thought_signatures": [
+                  "EqQBCqEBAVjVB3uE4IThq1hzPq1sBZxMdpikcs3ONaugO8MFyTY93R2+7jcRgif6QEWGFnwT7KZSgZVjGrP0LZZI3IzziBWEaTpkZqNYwUFDZV3YGH7utDxls7MCY6bB40m/NOUYx0vSCQTB90j70eew1/nMua8sWf8T6oHJV2ZYyeVFjp8tBIAbRjQsp03T8uylcJFi5DqYgAsChf35D+UlNgvegPw="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Budget increase approval (VP of Operations) (doc_demo_budget-increase-approval)\n# Budget increase approval (VP of Operations)\n\nOn May 20 the VP of Operations approved raising the 2026 offsite budget from 2500 to 4000 dollars,\nafter spend passed the original budget on May 18.\n",
+        "tool_call_id": "call_1784182489211499280"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4663736131723185207",
+            "name": "read",
+            "arguments": {
+              "doc_id": "doc_demo_offsite-budget-memo"
+            },
+            "thought_signatures": [
+              "EqQBCqEBAVjVB3tXINy7W1CJ52Hyh3ff/mJsY+Tnze3soS+MD+87mdj9tEAjYvDPUZvQiVYYbMIOh5Ru4g/eoAuSVha7XCwUtF420waDwHQO7D8lv7Y0tzYenNFVl8RkRd4BJ0wr/ozmh7SqdQBFo42Hmkk3NhLXH1HnH/uaUEO1wrvw6aEI6vILIJOBdwRXOLqNMejX7AvWG84y9qzSoRcez8FvJL8="
+            ]
+          }
+        ],
+        "provider_raw": {
+          "role": "Assistant",
+          "content": [
+            {
+              "ThoughtSignature": "EqQBCqEBAVjVB3tXINy7W1CJ52Hyh3ff/mJsY+Tnze3soS+MD+87mdj9tEAjYvDPUZvQiVYYbMIOh5Ru4g/eoAuSVha7XCwUtF420waDwHQO7D8lv7Y0tzYenNFVl8RkRd4BJ0wr/ozmh7SqdQBFo42Hmkk3NhLXH1HnH/uaUEO1wrvw6aEI6vILIJOBdwRXOLqNMejX7AvWG84y9qzSoRcez8FvJL8="
+            },
+            {
+              "ToolCall": {
+                "call_id": "call_4663736131723185207",
+                "fn_name": "read",
+                "fn_arguments": {
+                  "doc_id": "doc_demo_offsite-budget-memo"
+                },
+                "thought_signatures": [
+                  "EqQBCqEBAVjVB3tXINy7W1CJ52Hyh3ff/mJsY+Tnze3soS+MD+87mdj9tEAjYvDPUZvQiVYYbMIOh5Ru4g/eoAuSVha7XCwUtF420waDwHQO7D8lv7Y0tzYenNFVl8RkRd4BJ0wr/ozmh7SqdQBFo42Hmkk3NhLXH1HnH/uaUEO1wrvw6aEI6vILIJOBdwRXOLqNMejX7AvWG84y9qzSoRcez8FvJL8="
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "role": "tool",
+        "content": "# Offsite budget memo (finance) (doc_demo_offsite-budget-memo)\n# Offsite budget memo (finance)\n\nApproved offsite budget: 2500 dollars, raised to 4000 dollars on May 20 with VP of Operations approval.\nTotal offsite spend is the sum of all payments made for the offsite.\nPayments: Saltmarsh Inn deposit 1200 dollars (May 7); Fennel & Fig catering 840 dollars (May 12);\nTidewater Coaches 310 dollars (May 14); Saltmarsh Inn balance 1500 dollars (May 18).\nThe Brightlight AV payment of 260 dollars (May 15) was refunded in full on May 17 and does not count.\n",
+        "tool_call_id": "call_4663736131723185207"
+      }
+    ],
+    "tools": [
+      {
+        "name": "search",
+        "description": "Search the document corpus. Repeated or near-duplicate searches return remembered results.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "read",
+        "description": "Read a document by id (once per session; later reads return what was filed from it).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "doc_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "doc_id"
+          ]
+        }
+      },
+      {
+        "name": "recall",
+        "description": "Retrieve filed knowledge (facts, derived values, claims, artifacts, docs) from memory.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            },
+            "k": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "query"
+          ]
+        }
+      },
+      {
+        "name": "add_fact",
+        "description": "Record an atomic fact (subject, predicate, object/value). functional=true if the subject has one value for the predicate at a time.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            },
+            "value_num": {
+              "type": "number"
+            },
+            "entity_type": {
+              "type": "string"
+            },
+            "functional": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate"
+          ]
+        }
+      },
+      {
+        "name": "retract_fact",
+        "description": "Retract an earlier fact (cancellation, correction).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subject": {
+              "type": "string"
+            },
+            "predicate": {
+              "type": "string"
+            },
+            "object": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subject",
+            "predicate"
+          ]
+        }
+      },
+      {
+        "name": "add_claim",
+        "description": "Record a finding with evidence quotes copied exactly from documents.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "number"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "doc_id": {
+                    "type": "string"
+                  },
+                  "quote": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "doc_id",
+                  "quote"
+                ]
+              }
+            }
+          },
+          "required": [
+            "text",
+            "evidence"
+          ]
+        }
+      },
+      {
+        "name": "contradict_claim",
+        "description": "Attach evidence that contradicts a claim.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "claim_id": {
+              "type": "string"
+            },
+            "doc_id": {
+              "type": "string"
+            },
+            "quote": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "claim_id",
+            "doc_id",
+            "quote"
+          ]
+        }
+      },
+      {
+        "name": "add_question",
+        "description": "Add an open question to the frontier.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      },
+      {
+        "name": "answer_question",
+        "description": "Mark a question answered by a claim.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "question_id": {
+              "type": "string"
+            },
+            "claim_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "question_id",
+            "claim_id"
+          ]
+        }
+      },
+      {
+        "name": "add_rule",
+        "description": "Add a derivation rule (JSON rule DSL: kinds count|sum|min|max|avg|latest|exists|window|expr).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "type": "object"
+            },
+            "source_text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "spec"
+          ]
+        }
+      },
+      {
+        "name": "derive",
+        "description": "Current value of a derived key.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      {
+        "name": "explain",
+        "description": "Derivation tree of a derived key (inputs down to facts and sources).",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "key"
+          ]
+        }
+      },
+      {
+        "name": "mark_dead_end",
+        "description": "Mark a document, query or subgoal as a dead end so it is not revisited.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "target_id": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "target_id",
+            "reason"
+          ]
+        }
+      },
+      {
+        "name": "complete_subgoal",
+        "description": "Close a subgoal with a short result summary.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "subgoal_id": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "subgoal_id",
+            "summary"
+          ]
+        }
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "",
+    "tool_calls": [
+      {
+        "id": "call_977644922507468096",
+        "name": "read",
+        "arguments": {
+          "doc_id": "doc_demo_vp-approval-process"
+        },
+        "thought_signatures": [
+          "EqQBCqEBAVjVB3uq6yKvW9vB9vZMouIn/L8gV7nQlJu7FAV7V5oPAPEB0DkqrpUpqCvUph3aUX92oing/k/Wkspo3GWZynvUPYN+rQ10O8HDkcDMUnNeQupxGSWUxnjs74BuAC++xkIwc6rOk+2XACfP8pZbWrBzr4H60jT4BrwfRnuNlpLZODJV/uP1o+7LV5bmYPavKKOk+GaQ5aaXKHjtQY8hTwI="
+        ]
+      }
+    ],
+    "usage": {
+      "input_tokens": 7647,
+      "output_tokens": 24
+    },
+    "model": "gemini/gemini-3.5-flash-lite",
+    "provider_raw": {
+      "role": "Assistant",
+      "content": [
+        {
+          "ThoughtSignature": "EqQBCqEBAVjVB3uq6yKvW9vB9vZMouIn/L8gV7nQlJu7FAV7V5oPAPEB0DkqrpUpqCvUph3aUX92oing/k/Wkspo3GWZynvUPYN+rQ10O8HDkcDMUnNeQupxGSWUxnjs74BuAC++xkIwc6rOk+2XACfP8pZbWrBzr4H60jT4BrwfRnuNlpLZODJV/uP1o+7LV5bmYPavKKOk+GaQ5aaXKHjtQY8hTwI="
+        },
+        {
+          "ToolCall": {
+            "call_id": "call_977644922507468096",
+            "fn_name": "read",
+            "fn_arguments": {
+              "doc_id": "doc_demo_vp-approval-process"
+            },
+            "thought_signatures": [
+              "EqQBCqEBAVjVB3uq6yKvW9vB9vZMouIn/L8gV7nQlJu7FAV7V5oPAPEB0DkqrpUpqCvUph3aUX92oing/k/Wkspo3GWZynvUPYN+rQ10O8HDkcDMUnNeQupxGSWUxnjs74BuAC++xkIwc6rOk+2XACfP8pZbWrBzr4H60jT4BrwfRnuNlpLZODJV/uP1o+7LV5bmYPavKKOk+GaQ5aaXKHjtQY8hTwI="
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,708 @@
+{
+  "schema": "folio-bench/v1",
+  "generated_at": "2026-12-12T16:30:18+00:00",
+  "git_commit": "4333760bc7aa2e9279f367efd618cc7739f9bb3d",
+  "dataset": {
+    "name": "DeriveMem (MemDerive)",
+    "release": "formal-set-v1.16",
+    "zip_sha256": "a480054a4b67ee2b26091d4cc745981bb26616b2376ea19a9d085581a78c1f40",
+    "framework": "DerivEval",
+    "framework_zip_sha256": "6e29a6995e94f2fe187252bdac8f3bcfb49fe8a9e0e5cb4c98036362ae664bc0",
+    "included": false
+  },
+  "sample": {
+    "world": "tripops_w1",
+    "questions": 40,
+    "families": {
+      "closure": 8,
+      "rules": 8,
+      "semantic": 8,
+      "set_quant": 8,
+      "temporal": 8
+    },
+    "rule": "per family, 8 question ids sampled with random.Random(7) from sorted ids",
+    "seed": 7,
+    "ids_sha256": "ba0103251225f53e4732af151546e59d40f16ffcecc90e87c33f6790eb06889d"
+  },
+  "answer_model": "gemini-3.1-flash-lite",
+  "folio_models": {
+    "orchestrator": "gemini/gemini-3.5-flash-lite",
+    "extractor": "gemini/gemini-3.1-flash-lite",
+    "subagent": "gemini/gemini-3.5-flash-lite",
+    "answer": "gemini/gemini-3.6-flash",
+    "classifier": "gemini/gemini-3.5-flash",
+    "judge": "gemini/gemini-3.5-flash"
+  },
+  "recipes": {
+    "q1": {
+      "backends": {
+        "folio-norules": {
+          "derivemem_answer_accuracy": {
+            "value": 0.475,
+            "numerator": 19,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.275,
+            "numerator": 11,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.65,
+            "numerator": 26,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.43416666666666665,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.39555555555555555,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.3298106060606061,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.075,
+            "numerator": 3,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          }
+        },
+        "folio-nocompiler": {
+          "derivemem_answer_accuracy": {
+            "value": 0.475,
+            "numerator": 19,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.125,
+            "numerator": 5,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.6,
+            "numerator": 24,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.21666666666666667,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.25875,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.17095238095238094,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.05,
+            "numerator": 2,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.025,
+            "numerator": 1,
+            "denominator": 40,
+            "rows": 40
+          }
+        },
+        "closed_book": {
+          "derivemem_answer_accuracy": {
+            "value": 0.15,
+            "numerator": 6,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.075,
+            "numerator": 3,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.15,
+            "numerator": 6,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.075,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.075,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.075,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          }
+        },
+        "folio": {
+          "derivemem_answer_accuracy": {
+            "value": 0.5,
+            "numerator": 20,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.175,
+            "numerator": 7,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.65,
+            "numerator": 26,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.2625,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.2768055555555556,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.20456709956709956,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.075,
+            "numerator": 3,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          }
+        },
+        "folio-noproactive": {
+          "derivemem_answer_accuracy": {
+            "value": 0.45,
+            "numerator": 18,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.125,
+            "numerator": 5,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.625,
+            "numerator": 25,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.1875,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.25875,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.17583333333333334,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.075,
+            "numerator": 3,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          }
+        },
+        "folio-noderive": {
+          "derivemem_answer_accuracy": {
+            "value": 0.475,
+            "numerator": 19,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.1,
+            "numerator": 4,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.625,
+            "numerator": 25,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.18958333333333333,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.2525,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.16797619047619047,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.05,
+            "numerator": 2,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          }
+        },
+        "bm25": {
+          "derivemem_answer_accuracy": {
+            "value": 0.475,
+            "numerator": 19,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witnessed_accuracy": {
+            "value": 0.325,
+            "numerator": 13,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_answerability_accuracy": {
+            "value": 0.75,
+            "numerator": 30,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_witness_precision": {
+            "value": 0.6372222222222222,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_recall": {
+            "value": 0.4667777777777778,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_witness_f1": {
+            "value": 0.4721298094573957,
+            "numerator": null,
+            "denominator": null,
+            "rows": 40
+          },
+          "derivemem_stale_belief_rate": {
+            "value": 0.225,
+            "numerator": 9,
+            "denominator": 40,
+            "rows": 40
+          },
+          "derivemem_distractor_hit_rate": {
+            "value": 0.0,
+            "numerator": 0,
+            "denominator": 40,
+            "rows": 40
+          }
+        }
+      },
+      "groups": {
+        "folio-norules": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.475,
+              "numerator": 19,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.275,
+              "numerator": 11,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.65,
+              "numerator": 26,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.43416666666666665,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.39555555555555555,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.3298106060606061,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.075,
+              "numerator": 3,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        "folio-nocompiler": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.475,
+              "numerator": 19,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.125,
+              "numerator": 5,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.6,
+              "numerator": 24,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.21666666666666667,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.25875,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.17095238095238094,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.05,
+              "numerator": 2,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.025,
+              "numerator": 1,
+              "denominator": 40
+            }
+          }
+        },
+        "closed_book": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.15,
+              "numerator": 6,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.075,
+              "numerator": 3,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.15,
+              "numerator": 6,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.075,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.075,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.075,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        "folio": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.5,
+              "numerator": 20,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.175,
+              "numerator": 7,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.65,
+              "numerator": 26,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.2625,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.2768055555555556,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.20456709956709956,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.075,
+              "numerator": 3,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        "folio-noproactive": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.45,
+              "numerator": 18,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.125,
+              "numerator": 5,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.625,
+              "numerator": 25,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.1875,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.25875,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.17583333333333334,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.075,
+              "numerator": 3,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        "folio-noderive": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.475,
+              "numerator": 19,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.1,
+              "numerator": 4,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.625,
+              "numerator": 25,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.18958333333333333,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.2525,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.16797619047619047,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.05,
+              "numerator": 2,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        "bm25": {
+          "all": {
+            "derivemem_answer_accuracy": {
+              "value": 0.475,
+              "numerator": 19,
+              "denominator": 40
+            },
+            "derivemem_witnessed_accuracy": {
+              "value": 0.325,
+              "numerator": 13,
+              "denominator": 40
+            },
+            "derivemem_answerability_accuracy": {
+              "value": 0.75,
+              "numerator": 30,
+              "denominator": 40
+            },
+            "derivemem_witness_precision": {
+              "value": 0.6372222222222222,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_recall": {
+              "value": 0.4667777777777778,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_witness_f1": {
+              "value": 0.4721298094573957,
+              "numerator": null,
+              "denominator": null
+            },
+            "derivemem_stale_belief_rate": {
+              "value": 0.225,
+              "numerator": 9,
+              "denominator": 40
+            },
+            "derivemem_distractor_hit_rate": {
+              "value": 0.0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        }
+      },
+      "rows": 2240
+    }
+  },
+  "notes": [
+    "Q1 = answer quality on the sampled questions; Q2 = diagnosis on the shape-40 panel; Q3 = maintenance across five checkpoints of the event history.",
+    "Every backend uses the same answer model and DerivEval's deterministic scoring.",
+    "Sample-only result: one world and 40 questions, not the full 1,503-question benchmark."
+  ]
+}

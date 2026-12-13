@@ -1,0 +1,199 @@
+{
+  "model": "gemini/gemini-3.5-flash",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You extract structured memory from a stream of events for a fact graph.\n\nReturn JSON with three arrays:\n- \"entities\": things facts are about: {\"name\", \"type\"} (type in PascalCase, e.g. Reservation, Person, Vendor).\n- \"facts\": atomic changes, one per statement:\n  {\"event\": <index of the event>, \"op\": \"assert\" | \"retract\", \"subject\", \"subject_type\", \"predicate\",\n   \"object\" (string, optional), \"value_num\" (number, optional), \"functional\" (bool)}\n  * predicate: short snake_case verb phrase (has_room, status, costs, assigned_to, located_in).\n  * functional=true when the subject holds ONE value for the predicate at a time (status, location, owner,\n    price); a new value replaces the old. functional=false for multi-valued relations (has_room, attendee).\n  * Use \"retract\" when an event removes/cancels/undoes something stated before: give the same subject,\n    predicate and object as the original fact (object may be omitted to retract all values).\n  * Put amounts/quantities in value_num (no units); keep identifiers in object.\n  * Money that changed hands (a payment, charge or deposit) is one fact per transaction: subject = who was\n    paid, predicate = payment_amount, value_num = the amount, functional=false. A quote or offer is not a\n    payment (use quote_amount). A refund or reversal retracts that payment (same subject and predicate).\n  * Only record what the event changes. A statement that something is still true, or a request that was\n    not acted on, adds no fact. The object of a predicate is always the same kind of thing (has_room\n    takes a room number, never a person).\n- \"rules\": standing policies or definitions stated in the events (\"groups with 3+ rooms get free breakfast\",\n  \"total spend is the sum of all costs\"). Each: {\"event\", \"source_text\", \"spec\"} where spec follows this DSL:\n  * aggregate kinds count|sum|min|max|avg|latest|exists over facts:\n    {\"name\": \"rooms_booked\", \"kind\": \"count\", \"match\": {\"predicate\": \"has_room\", \"entity_type\": \"Reservation\"},\n     \"group_by\": \"subject\", \"key\": \"rooms_booked:{subject}\"}\n    (group_by \"none\" requires a key without a placeholder, e.g. \"total_spend\")\n  * window: like an aggregate plus \"agg\" and \"days\": {\"kind\": \"window\", \"agg\": \"count\", \"days\": 30, ...}\n  * expr over other derived keys: {\"name\": \"free_breakfast\", \"kind\": \"expr\",\n    \"inputs\": [\"rooms_booked:{subject}\"], \"expr\": \"rooms_booked >= 3\", \"key\": \"free_breakfast:{subject}\"}\n    expr may use + - * / == != < <= > >= and or not, numbers and 'strings'; variable names are the input\n    key prefixes before ':'.\n  Only emit a rule for an explicit policy/definition. An expr rule needs the aggregate rule it reads: emit\n  both if neither exists yet. Rules must use the same predicates as the facts.\n\nReuse existing entity names, predicates and rule names exactly. Do not invent facts that are not stated."
+      },
+      {
+        "role": "user",
+        "content": "Known predicates (predicate | subject type | example object | uses):\n- attendee | Team | Ana Lopes | 12\n- has_room | Reservation | 101 | 10\n- invited_team | Organization | Platform | 4\n- reserved_for | Reservation | Platform | 4\n- status | Reservation | pending | 4\n- dietary_restriction | Person | nut allergy | 3\n- location | Organization | Saltmarsh Inn | 2\n- approved_budget | Organization | - | 1\n- coordinator | Organization | Priya Raman | 1\n- end_date | Organization | 2026-06-20 | 1\n- payment_amount | Vendor | - | 1\n- quote_amount | Vendor | - | 1\n- start_date | Organization | 2026-06-18 | 1\nKnown rules:\n- {\"name\":\"free_breakfast\",\"kind\":\"expr\",\"key\":\"free_breakfast:{subject}\",\"group_by\":\"subject\",\"inputs\":[\"rooms_booked:{subject}\"],\"expr\":\"rooms_booked >= 3\"}\n- {\"name\":\"requires_vp_approval\",\"kind\":\"expr\",\"key\":\"requires_vp_approval:{subject}\",\"group_by\":\"subject\",\"inputs\":[\"total_spend\",\"approved_budget:{subject}\"],\"expr\":\"total_spend > approved_budget\"}\n- {\"name\":\"rooms_booked\",\"kind\":\"count\",\"key\":\"rooms_booked:{subject}\",\"match\":{\"predicate\":\"has_room\",\"entity_type\":\"Reservation\",\"active_only\":true},\"group_by\":\"subject\"}\n- {\"name\":\"total_spend\",\"kind\":\"sum\",\"key\":\"total_spend\",\"match\":{\"predicate\":\"payment_amount\",\"active_only\":true},\"group_by\":\"none\"}\nKnown entities: Copperpot (Vendor), 401 (Room), RES-SALES (Reservation), Diego Alvarez (Person), Grace Kim (Person), 304 (Room), 303 (Room), 302 (Room), 301 (Room), RES-DATA (Reservation), Tom Becker (Person), Mei Chen (Person), Ivan Petrov (Person), 202 (Room), 201 (Room), RES-DSGN (Reservation), Sofia Rossi (Person), Omar Haddad (Person), Lena Park (Person), 103 (Room), 102 (Room), 101 (Room), RES-PLAT (Reservation), Ruth Okafor (Person), Ken Ito (Person), Marco Diaz (Person), Ana Lopes (Person), Sales (Team), Data (Team), Design (Team), Platform (Team), Priya Raman (Person), Saltmarsh Inn (Vendor), Larkspur Labs (Organization)\n\nEvents:\n[0] 2026-05-09T11:00:00.000Z — Catering quote from Fennel & Fig accepted: 840 dollars for two lunches.\n[1] 2026-05-09T11:10:00.000Z — Declined the Copperpot quote.\n[2] 2026-05-09T11:40:00.000Z — Larkspur policy: vegetarian and vegan options must be available at every catered meal.\n[3] 2026-05-09T14:00:00.000Z — Sofia Rossi is vegetarian.\n[4] 2026-05-09T16:30:00.000Z — Ruth asked about parking; the inn has 25 free spaces.\n[5] 2026-05-10T09:10:00.000Z — Budget rule from finance: total offsite spend is the sum of all payments.\n[6] 2026-05-10T10:00:00.000Z — Room 402 added to reservation RES-SALES.\n[7] 2026-05-10T10:02:00.000Z — Room 403 added to reservation RES-SALES.\n[8] 2026-05-10T11:30:00.000Z — Grace from Sales asked for a quiet room for client calls; the inn offers the reading nook.\n[9] 2026-05-10T15:00:00.000Z — Kite & Kayak sent a team-building offer for June 20; nobody has decided yet.\n[10] 2026-05-11T09:00:00.000Z — Design is hiring an intern, Jae Moon, who will join the offsite.\n[11] 2026-05-11T13:30:00.000Z — Room 203 added to RES-DSGN for the new design intern.\n"
+      }
+    ],
+    "json_schema": {
+      "type": "object",
+      "properties": {
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "type"
+            ]
+          }
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "integer"
+              },
+              "op": {
+                "type": "string",
+                "enum": [
+                  "assert",
+                  "retract"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              },
+              "subject_type": {
+                "type": "string"
+              },
+              "predicate": {
+                "type": "string"
+              },
+              "object": {
+                "type": "string"
+              },
+              "value_num": {
+                "type": "number"
+              },
+              "functional": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "event",
+              "op",
+              "subject",
+              "predicate"
+            ]
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "integer"
+              },
+              "source_text": {
+                "type": "string"
+              },
+              "spec": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "snake_case rule name"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "sum",
+                      "min",
+                      "max",
+                      "avg",
+                      "latest",
+                      "exists",
+                      "expr",
+                      "window"
+                    ]
+                  },
+                  "key": {
+                    "type": "string",
+                    "description": "key template, e.g. rooms_booked:{subject}"
+                  },
+                  "match": {
+                    "type": "object",
+                    "properties": {
+                      "predicate": {
+                        "type": "string"
+                      },
+                      "entity_type": {
+                        "type": "string"
+                      },
+                      "object": {
+                        "type": "string"
+                      },
+                      "active_only": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "predicate"
+                    ]
+                  },
+                  "group_by": {
+                    "type": "string",
+                    "enum": [
+                      "subject",
+                      "object",
+                      "none"
+                    ]
+                  },
+                  "agg": {
+                    "type": "string",
+                    "enum": [
+                      "count",
+                      "sum",
+                      "min",
+                      "max",
+                      "avg",
+                      "exists"
+                    ]
+                  },
+                  "days": {
+                    "type": "number"
+                  },
+                  "inputs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expr": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "kind",
+                  "key"
+                ]
+              }
+            },
+            "required": [
+              "event",
+              "spec"
+            ]
+          }
+        }
+      },
+      "required": [
+        "entities",
+        "facts",
+        "rules"
+      ]
+    },
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Fennel & Fig\",\n      \"type\": \"Vendor\"\n    },\n    {\n      \"name\": \"Copperpot\",\n      \"type\": \"Vendor\"\n    },\n    {\n      \"name\": \"Sofia Rossi\",\n      \"type\": \"Person\"\n    },\n    {\n      \"name\": \"402\",\n      \"type\": \"Room\"\n    },\n    {\n      \"name\": \"RES-SALES\",\n      \"type\": \"Reservation\"\n    },\n    {\n      \"name\": \"403\",\n      \"type\": \"Room\"\n    },\n    {\n      \"name\": \"Jae Moon\",\n      \"type\": \"Person\"\n    },\n    {\n      \"name\": \"Design\",\n      \"type\": \"Team\"\n    },\n    {\n      \"name\": \"203\",\n      \"type\": \"Room\"\n    },\n    {\n      \"name\": \"RES-DSGN\",\n      \"type\": \"Reservation\"\n    }\n  ],\n  \"facts\": [\n    {\n      \"event\": 0,\n      \"op\": \"assert\",\n      \"subject\": \"Fennel & Fig\",\n      \"subject_type\": \"Vendor\",\n      \"predicate\": \"quote_amount\",\n      \"value_num\": 840,\n      \"functional\": true\n    },\n    {\n      \"event\": 1,\n      \"op\": \"retract\",\n      \"subject\": \"Copperpot\",\n      \"subject_type\": \"Vendor\",\n      \"predicate\": \"quote_amount\",\n      \"functional\": true\n    },\n    {\n      \"event\": 3,\n      \"op\": \"assert\",\n      \"subject\": \"Sofia Rossi\",\n      \"subject_type\": \"Person\",\n      \"predicate\": \"dietary_restriction\",\n      \"object\": \"vegetarian\",\n      \"functional\": false\n    },\n    {\n      \"event\": 6,\n      \"op\": \"assert\",\n      \"subject\": \"RES-SALES\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"has_room\",\n      \"object\": \"402\",\n      \"functional\": false\n    },\n    {\n      \"event\": 7,\n      \"op\": \"assert\",\n      \"subject\": \"RES-SALES\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"has_room\",\n      \"object\": \"403\",\n      \"functional\": false\n    },\n    {\n      \"event\": 10,\n      \"op\": \"assert\",\n      \"subject\": \"Design\",\n      \"subject_type\": \"Team\",\n      \"predicate\": \"attendee\",\n      \"object\": \"Jae Moon\",\n      \"functional\": false\n    },\n    {\n      \"event\": 11,\n      \"op\": \"assert\",\n      \"subject\": \"RES-DSGN\",\n      \"subject_type\": \"Reservation\",\n      \"predicate\": \"has_room\",\n      \"object\": \"203\",\n      \"functional\": false\n    }\n  ],\n  \"rules\": []\n}",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 1881,
+      "output_tokens": 5398
+    },
+    "model": "gemini/gemini-3.5-flash"
+  }
+}

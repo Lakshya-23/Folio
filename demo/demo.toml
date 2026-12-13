@@ -1,0 +1,20 @@
+# Pinned configuration for the bundled demo. The demo replays recorded model calls, which only
+# hit if every prompt is identical to the recording: keep these values fixed after recording
+# (re-record with `folio demo --record` if you change them). Storage, embeddings, tracing and
+# rate limits come from folio.toml.
+
+[models]
+orchestrator = "gemini/gemini-3.5-flash-lite"
+extractor = "gemini/gemini-3.5-flash"
+subagent = "gemini/gemini-3.5-flash-lite"
+answer = "gemini/gemini-3.5-flash-lite"
+classifier = "gemini/gemini-3.5-flash"
+judge = "gemini/gemini-3.5-flash"
+
+[extract]
+batch_size = 12
+
+[agents]
+max_turns = 50
+subagent_max_turns = 10
+max_concurrent_subagents = 1

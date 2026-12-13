@@ -1,0 +1,15 @@
+{
+  "schema": "folio-criterion/v1",
+  "measured_at": "2026-12-09",
+  "machine": "developer laptop, release profile, hash embedder",
+  "source": "cargo bench -p folio-derive | folio-graph | folio-context (numbers copied from docs/progress.md)",
+  "benches": [
+    {"group": "Derive", "name": "incremental recompute (2 fact changes)", "size": "50 reservations / 150 facts", "ms": 29},
+    {"group": "Derive", "name": "incremental recompute (2 fact changes)", "size": "200 reservations / 600 facts", "ms": 43},
+    {"group": "Derive", "name": "full recompute", "size": "50 reservations / 150 facts", "ms": 177},
+    {"group": "Derive", "name": "full recompute", "size": "200 reservations / 600 facts", "ms": 917},
+    {"group": "Recall", "name": "hybrid search (vector + full-text + RRF, top 10)", "size": "1,000 docs", "ms": 2.5},
+    {"group": "Recall", "name": "hybrid search (vector + full-text + RRF, top 10)", "size": "5,000 docs", "ms": 3.5},
+    {"group": "Context", "name": "compile one turn (200 derived, 100 claims, 30 messages, snapshot write)", "size": "one turn", "ms": 101}
+  ]
+}

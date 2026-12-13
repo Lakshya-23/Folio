@@ -1,0 +1,90 @@
+# Folio default (non-secret) configuration.
+# Precedence: CLI flags > env (.env) > this file > built-in defaults.
+
+[storage]
+db = ".folio/folio.rl"          # working store (gitignored); the website's actions write here
+seed = "data/folio.rl"          # committed store; copied to `db` on first start
+state_dir = ".folio"            # replay cache, uploads, exports, models
+
+[models]
+# "provider/model" per role. Edit on the website (Settings). FOLIO_MODEL_<ROLE> in .env overrides these.
+# Gemini free tier quotas are per model, so roles are spread over four models. The flash-lite models
+# (15 RPM, 500/day each) take the high-volume roles: extraction on its own, agent turns on the other.
+# The flash models (5 RPM, 20/day each) take the low-volume roles: answers, give-up checks, judge.
+orchestrator = "gemini/gemini-3.5-flash-lite"
+extractor = "gemini/gemini-3.1-flash-lite"
+subagent = "gemini/gemini-3.5-flash-lite"
+answer = "gemini/gemini-3.6-flash"
+classifier = "gemini/gemini-3.5-flash"
+judge = "gemini/gemini-3.5-flash"
+
+[llm.rate_limit]
+# Conservative defaults for Gemini's free tier. Per model.
+requests_per_minute = 8
+requests_per_day = 0             # 0 = not enforced locally
+max_retries = 6
+backoff_initial_ms = 2000
+backoff_max_ms = 60000
+
+[llm.rate_limit.per_model]
+# Models whose free-tier limit is below requests_per_minute ("provider/model" = requests per minute).
+"gemini/gemini-3.5-flash" = 5
+"gemini/gemini-3.6-flash" = 5
+
+[replay]
+mode = "auto"                    # auto | record | replay | off
+dir = ".folio/replay"
+demo_dir = "demo/replay"
+
+[embeddings]
+model = "local/bge-small-en-v1.5"
+dims = 384
+cache_dir = ".folio/models"
+
+[context]
+budget_tokens = 6000
+recent_turns = 4
+subgoal_hops = 2
+# section caps as fraction of budget
+cap_pinned = 0.10
+cap_neighbourhood = 0.20
+cap_derived = 0.20
+cap_frontier = 0.10
+cap_recalled = 0.20
+cap_recent = 0.20
+
+compiler = true                  # ablation: false = memory answers use raw top-k hits
+
+[context.weights]
+rel = 0.45
+graph = 0.25
+recency = 0.15
+type = 0.15
+
+[fold]
+max_inline_tokens = 800
+
+[recall]
+k = 8
+proactive_k = 3
+rrf_k = 60.0
+proactive = true                 # ablation: false = no proactive recall / entity expansion
+
+[search_memory]
+near_duplicate_threshold = 0.92  # rebounded cosine in [0,1]
+
+[extract]
+batch_size = 12                  # events per extractor call
+
+[agents]
+max_turns = 40                   # whole run (orchestrator + sub-agents)
+subagent_max_turns = 12          # one sub-agent (isolate strategy)
+max_concurrent_subagents = 1     # 1 = one at a time (Gemini free tier)
+strategy = "auto"                # auto (UCB1) | isolate | compile | compile_summary
+strategy_ucb_c = 1.4142135623730951
+strategy_token_penalty = 0.1     # reward = verified - penalty * tokens / (budget * turns)
+giveup_confidence_threshold = 0.6  # finish() below this goes through the give-up classifier
+
+[obs]
+trace_file = "traces/folio-traces.jsonl"
+capture_content = false

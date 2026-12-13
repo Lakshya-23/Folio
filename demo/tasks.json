@@ -1,0 +1,109 @@
+{
+  "session": "demo",
+  "memory_questions": [
+    {
+      "id": "m1",
+      "question": "How many rooms does reservation RES-PLAT hold now?",
+      "expected": "2",
+      "kind": "implicit-change"
+    },
+    {
+      "id": "m2",
+      "question": "Does reservation RES-PLAT get free breakfast?",
+      "expected": "no",
+      "kind": "implicit-change"
+    },
+    {
+      "id": "m3",
+      "question": "Did reservation RES-PLAT qualify for free breakfast on May 7?",
+      "expected": "yes",
+      "kind": "as-of",
+      "as_of": "2026-05-07T12:00:00Z"
+    },
+    {
+      "id": "m4",
+      "question": "Does reservation RES-DSGN get free breakfast?",
+      "expected": "yes",
+      "kind": "derived"
+    },
+    {
+      "id": "m5",
+      "question": "What is the current status of RES-DSGN?",
+      "expected": "confirmed",
+      "kind": "supersede"
+    },
+    {
+      "id": "m6",
+      "question": "How many rooms does RES-DATA hold now?",
+      "expected": "3",
+      "kind": "implicit-change"
+    },
+    {
+      "id": "m7",
+      "question": "Does reservation RES-DATA get free breakfast?",
+      "expected": "yes",
+      "kind": "derived"
+    },
+    {
+      "id": "m8",
+      "question": "How many rooms does RES-SALES hold now?",
+      "expected": "0",
+      "kind": "implicit-change"
+    },
+    {
+      "id": "m9",
+      "question": "Does reservation RES-SALES get free breakfast?",
+      "expected": "no",
+      "kind": "implicit-change"
+    },
+    {
+      "id": "m10",
+      "question": "What is the total offsite spend so far, in dollars?",
+      "expected": "3850",
+      "kind": "derived"
+    },
+    {
+      "id": "m11",
+      "question": "What was the total offsite spend on May 15, before the AV payment?",
+      "expected": "2350",
+      "kind": "as-of",
+      "as_of": "2026-05-15T09:30:00Z"
+    },
+    {
+      "id": "m12",
+      "question": "What is the current approved offsite budget, in dollars?",
+      "expected": "4000",
+      "kind": "supersede"
+    },
+    {
+      "id": "m13",
+      "question": "Does the offsite currently need VP approval for its spend?",
+      "expected": "no",
+      "kind": "derived"
+    },
+    {
+      "id": "m14",
+      "question": "Where is the Platform team's workshop now?",
+      "expected": "Library",
+      "kind": "supersede"
+    },
+    {
+      "id": "m15",
+      "question": "How many people are on the Platform team now?",
+      "expected": "3",
+      "kind": "implicit-change"
+    },
+    {
+      "id": "m16",
+      "question": "Who is coordinating the offsite?",
+      "expected": "Priya Raman",
+      "kind": "fact"
+    }
+  ],
+  "long_task": {
+    "id": "plan",
+    "task": "Prepare the final plan for the Larkspur Labs offsite at the Saltmarsh Inn (June 18-20): which rooms each team holds, whether each reservation gets free breakfast, whether catering meets the dietary policy, and the total spend against the approved budget, including whether VP approval is needed. Flag every policy issue, citing the documents.",
+    "strategy": "isolate",
+    "max_turns": 50
+  }
+}

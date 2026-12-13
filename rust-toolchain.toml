@@ -1,0 +1,4 @@
+[toolchain]
+# Relate 1.6.0 requires Rust >= 1.99.
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]

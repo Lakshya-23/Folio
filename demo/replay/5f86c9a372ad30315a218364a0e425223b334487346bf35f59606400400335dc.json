@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-06T14:02] RES-DSGN reserved for Design\n- [2026-05-06T14:02] RES-DSGN has room 201\n- [2026-05-06T14:02] RES-DSGN has room 202\n- [2026-05-06T14:05] (superseded 2026-05-07T08:45:00.000Z) RES-DSGN status pending\n- [2026-05-07T08:45] RES-DSGN status confirmed\n- [2026-05-11T13:30] RES-DSGN has room 203\n\n## Related events\n- [2026-05-04T09:30] Saltmarsh Inn policy: any reservation with 3 or more rooms gets free breakfast for the whole group.\n- [2026-05-06T14:02] Reservation RES-DSGN for the Design team created with rooms 201 and 202.\n- [2026-05-06T14:05] RES-DSGN status is pending until the deposit clears.\n- [2026-05-07T08:45] Deposit cleared; RES-DSGN status is now confirmed.\n\nQuestion: Does reservation RES-DSGN get free breakfast?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "Yes, reservation RES-DSGN gets free breakfast.",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 709,
+      "output_tokens": 11
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

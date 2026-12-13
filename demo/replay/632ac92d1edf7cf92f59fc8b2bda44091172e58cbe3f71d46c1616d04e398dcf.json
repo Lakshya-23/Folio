@@ -1,0 +1,25 @@
+{
+  "model": "gemini/gemini-3.5-flash-lite",
+  "request": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions from a memory graph. Derived values are computed by explicit rules from the current facts and are authoritative: prefer them over recounting events yourself. Facts marked superseded are no longer true. Answer concisely (a value or one or two sentences). If the memory does not contain the answer, say you don't know."
+      },
+      {
+        "role": "user",
+        "content": "Current time: 2026-06-15T09:00:00.000Z\n\n## Derived values (computed by rules from the current facts; authoritative)\n- free_breakfast:RES-DATA = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-DSGN = true  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-PLAT = false  [free_breakfast = rooms_booked >= 3]\n- free_breakfast:RES-SALES = false  [free_breakfast = rooms_booked >= 3]\n- rooms_booked:RES-DATA = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-DSGN = 3  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-PLAT = 2  [count of active 'has_room' facts per subject]\n- rooms_booked:RES-SALES = 0  [count of active 'has_room' facts per subject]\n- total_spend = 3850  [sum of active 'payment_amount' facts per none]\n\n## Facts (current unless marked superseded)\n- [2026-05-08T09:10] (superseded 2026-05-19T09:50:00.000Z) Sales attendee Grace Kim\n- [2026-05-08T09:10] (superseded 2026-05-19T09:50:00.000Z) Sales attendee Diego Alvarez\n- [2026-05-08T09:30] RES-SALES reserved for Sales\n- [2026-05-08T09:30] (superseded 2026-05-19T09:45:00.000Z) RES-SALES has room 401\n- [2026-05-08T09:32] (superseded 2026-05-12T16:10:00.000Z) RES-SALES status pending\n- [2026-05-10T10:00] (superseded 2026-05-19T09:45:00.000Z) RES-SALES has room 402\n- [2026-05-10T10:02] (superseded 2026-05-19T09:45:00.000Z) RES-SALES has room 403\n- [2026-05-12T16:10] (superseded 2026-05-19T09:45:00.000Z) RES-SALES status confirmed\n- [2026-05-19T09:45] RES-SALES status cancelled\n\n## Related events\n- [2026-05-04T09:30] Saltmarsh Inn policy: any reservation with 3 or more rooms gets free breakfast for the whole group.\n- [2026-05-08T09:30] Reservation RES-SALES for the Sales team created with room 401.\n- [2026-05-10T10:00] Room 402 added to reservation RES-SALES.\n- [2026-05-10T10:02] Room 403 added to reservation RES-SALES.\n- [2026-05-19T09:45] Reservation RES-SALES cancelled in full; rooms 401, 402 and 403 released.\n\nQuestion: Does reservation RES-SALES get free breakfast?"
+      }
+    ],
+    "temperature": 0.0
+  },
+  "response": {
+    "text": "No, reservation RES-SALES does not get free breakfast.",
+    "tool_calls": [],
+    "usage": {
+      "input_tokens": 1000,
+      "output_tokens": 13
+    },
+    "model": "gemini/gemini-3.5-flash-lite"
+  }
+}

@@ -1,0 +1,134 @@
+{"id": "evt_demo_001", "occurred_at": "2026-05-04T09:00:00Z", "source": "email", "text": "Kickoff: Larkspur Labs will hold its team offsite at the Saltmarsh Inn from June 18 to June 20. Priya Raman is coordinating."}
+{"id": "evt_demo_002", "occurred_at": "2026-05-04T09:30:00Z", "source": "email", "text": "Saltmarsh Inn policy: any reservation with 3 or more rooms gets free breakfast for the whole group."}
+{"id": "evt_demo_003", "occurred_at": "2026-05-04T09:45:00Z", "source": "email", "text": "Finance: the approved budget for the 2026 offsite is 2500 dollars."}
+{"id": "evt_demo_004", "occurred_at": "2026-05-04T10:05:00Z", "source": "chat", "text": "Priya: four teams are invited this year: Platform, Design, Data and Sales."}
+{"id": "evt_demo_005", "occurred_at": "2026-05-04T10:20:00Z", "source": "chat", "text": "Weather forecast for the coast in June looks mild, around 21 degrees."}
+{"id": "evt_demo_006", "occurred_at": "2026-05-04T11:00:00Z", "source": "email", "text": "Larkspur travel policy reminder: if total offsite spend exceeds the approved budget, VP approval is needed before booking anything more."}
+{"id": "evt_demo_007", "occurred_at": "2026-05-04T11:30:00Z", "source": "chat", "text": "Someone asked whether we are going back to Brookside Park like the 2024 picnic. No, this year is the Saltmarsh Inn."}
+{"id": "evt_demo_008", "occurred_at": "2026-05-04T14:00:00Z", "source": "email", "text": "Finance: total offsite spend is the sum of all payments made for the offsite."}
+{"id": "evt_demo_009", "occurred_at": "2026-05-05T09:00:00Z", "source": "chat", "text": "Platform team headcount: Ana Lopes, Marco Diaz, Ken Ito and Ruth Okafor will attend."}
+{"id": "evt_demo_010", "occurred_at": "2026-05-05T10:12:00Z", "source": "booking", "text": "Reservation RES-PLAT for the Platform team created at Saltmarsh Inn with room 101."}
+{"id": "evt_demo_011", "occurred_at": "2026-05-05T10:14:00Z", "source": "booking", "text": "Room 102 added to reservation RES-PLAT."}
+{"id": "evt_demo_012", "occurred_at": "2026-05-05T10:15:00Z", "source": "booking", "text": "Room 103 added to reservation RES-PLAT."}
+{"id": "evt_demo_013", "occurred_at": "2026-05-05T10:40:00Z", "source": "chat", "text": "Ken asked for a room facing the sea; the inn says all rooms on the first floor do."}
+{"id": "evt_demo_014", "occurred_at": "2026-05-05T11:10:00Z", "source": "chat", "text": "Platform wants to run its architecture workshop in the Garden Room on June 19."}
+{"id": "evt_demo_015", "occurred_at": "2026-05-05T15:30:00Z", "source": "chat", "text": "Reminder to everyone: bring laptop chargers, the inn has few spare ones."}
+{"id": "evt_demo_016", "occurred_at": "2026-05-06T09:15:00Z", "source": "chat", "text": "Design team headcount: Lena Park, Omar Haddad and Sofia Rossi will attend."}
+{"id": "evt_demo_017", "occurred_at": "2026-05-06T14:02:00Z", "source": "booking", "text": "Reservation RES-DSGN for the Design team created with rooms 201 and 202."}
+{"id": "evt_demo_018", "occurred_at": "2026-05-06T14:05:00Z", "source": "booking", "text": "RES-DSGN status is pending until the deposit clears."}
+{"id": "evt_demo_019", "occurred_at": "2026-05-06T15:00:00Z", "source": "chat", "text": "Lena Park mentioned she has a nut allergy."}
+{"id": "evt_demo_020", "occurred_at": "2026-05-06T16:20:00Z", "source": "chat", "text": "Omar asked if the inn has a ping-pong table. It does, in the lounge."}
+{"id": "evt_demo_021", "occurred_at": "2026-05-07T08:40:00Z", "source": "finance", "text": "Paid the Saltmarsh Inn deposit: 1200 dollars."}
+{"id": "evt_demo_022", "occurred_at": "2026-05-07T08:45:00Z", "source": "booking", "text": "Deposit cleared; RES-DSGN status is now confirmed."}
+{"id": "evt_demo_023", "occurred_at": "2026-05-07T09:30:00Z", "source": "chat", "text": "Data team headcount: Ivan Petrov, Mei Chen and Tom Becker will attend."}
+{"id": "evt_demo_024", "occurred_at": "2026-05-07T10:02:00Z", "source": "booking", "text": "Reservation RES-DATA for the Data team created with rooms 301, 302, 303 and 304."}
+{"id": "evt_demo_025", "occurred_at": "2026-05-07T10:05:00Z", "source": "booking", "text": "RES-DATA status is confirmed."}
+{"id": "evt_demo_026", "occurred_at": "2026-05-07T11:00:00Z", "source": "chat", "text": "Mei Chen is vegetarian."}
+{"id": "evt_demo_027", "occurred_at": "2026-05-07T11:05:00Z", "source": "chat", "text": "Tom Becker is vegan."}
+{"id": "evt_demo_028", "occurred_at": "2026-05-07T13:00:00Z", "source": "chat", "text": "Priya shared a draft agenda: arrivals on June 18, workshops on June 19, hike and departures on June 20."}
+{"id": "evt_demo_029", "occurred_at": "2026-05-07T15:45:00Z", "source": "chat", "text": "Someone posted photos from last year's offsite retro; nice, but not relevant for planning."}
+{"id": "evt_demo_030", "occurred_at": "2026-05-08T09:10:00Z", "source": "chat", "text": "Sales team headcount: Grace Kim and Diego Alvarez will attend."}
+{"id": "evt_demo_031", "occurred_at": "2026-05-08T09:30:00Z", "source": "booking", "text": "Reservation RES-SALES for the Sales team created with room 401."}
+{"id": "evt_demo_032", "occurred_at": "2026-05-08T09:32:00Z", "source": "booking", "text": "RES-SALES status is pending."}
+{"id": "evt_demo_033", "occurred_at": "2026-05-08T16:20:00Z", "source": "chat", "text": "Marco from Platform says he can't make it, so we cancelled room 102 on RES-PLAT."}
+{"id": "evt_demo_034", "occurred_at": "2026-05-08T16:25:00Z", "source": "chat", "text": "Marco Diaz will no longer attend the offsite."}
+{"id": "evt_demo_035", "occurred_at": "2026-05-08T17:00:00Z", "source": "chat", "text": "Ana asked whether the Garden Room has a whiteboard. It has two."}
+{"id": "evt_demo_036", "occurred_at": "2026-05-09T09:20:00Z", "source": "email", "text": "Copperpot sent a barbecue buffet quote: 950 dollars, vegetarian sides only."}
+{"id": "evt_demo_037", "occurred_at": "2026-05-09T11:00:00Z", "source": "finance", "text": "Catering quote from Fennel & Fig accepted: 840 dollars for two lunches."}
+{"id": "evt_demo_038", "occurred_at": "2026-05-09T11:10:00Z", "source": "email", "text": "Declined the Copperpot quote."}
+{"id": "evt_demo_039", "occurred_at": "2026-05-09T11:40:00Z", "source": "chat", "text": "Larkspur policy: vegetarian and vegan options must be available at every catered meal."}
+{"id": "evt_demo_040", "occurred_at": "2026-05-09T14:00:00Z", "source": "chat", "text": "Sofia Rossi is vegetarian."}
+{"id": "evt_demo_041", "occurred_at": "2026-05-09T16:30:00Z", "source": "chat", "text": "Ruth asked about parking; the inn has 25 free spaces."}
+{"id": "evt_demo_042", "occurred_at": "2026-05-10T09:10:00Z", "source": "finance", "text": "Budget rule from finance: total offsite spend is the sum of all payments."}
+{"id": "evt_demo_043", "occurred_at": "2026-05-10T10:00:00Z", "source": "booking", "text": "Room 402 added to reservation RES-SALES."}
+{"id": "evt_demo_044", "occurred_at": "2026-05-10T10:02:00Z", "source": "booking", "text": "Room 403 added to reservation RES-SALES."}
+{"id": "evt_demo_045", "occurred_at": "2026-05-10T11:30:00Z", "source": "chat", "text": "Grace from Sales asked for a quiet room for client calls; the inn offers the reading nook."}
+{"id": "evt_demo_046", "occurred_at": "2026-05-10T15:00:00Z", "source": "chat", "text": "Kite & Kayak sent a team-building offer for June 20; nobody has decided yet."}
+{"id": "evt_demo_047", "occurred_at": "2026-05-11T09:00:00Z", "source": "chat", "text": "Design is hiring an intern, Jae Moon, who will join the offsite."}
+{"id": "evt_demo_048", "occurred_at": "2026-05-11T13:30:00Z", "source": "booking", "text": "Room 203 added to RES-DSGN for the new design intern."}
+{"id": "evt_demo_049", "occurred_at": "2026-05-11T14:10:00Z", "source": "chat", "text": "Design will hold its critique session in the Garden Room on the afternoon of June 19."}
+{"id": "evt_demo_050", "occurred_at": "2026-05-11T16:00:00Z", "source": "chat", "text": "Diego asked whether there is a gym. There is a small one next to the pool."}
+{"id": "evt_demo_051", "occurred_at": "2026-05-12T09:30:00Z", "source": "email", "text": "Asked Fennel & Fig to include vegan mains at both lunches; they confirmed at no extra cost."}
+{"id": "evt_demo_052", "occurred_at": "2026-05-12T15:00:00Z", "source": "finance", "text": "Paid Fennel & Fig catering: 840 dollars."}
+{"id": "evt_demo_053", "occurred_at": "2026-05-12T15:40:00Z", "source": "chat", "text": "Fennel & Fig will label all dishes with allergens, including nuts."}
+{"id": "evt_demo_054", "occurred_at": "2026-05-12T16:10:00Z", "source": "booking", "text": "RES-SALES status is confirmed."}
+{"id": "evt_demo_055", "occurred_at": "2026-05-13T10:00:00Z", "source": "chat", "text": "The Platform team moved their workshop from the Garden Room to the Library."}
+{"id": "evt_demo_056", "occurred_at": "2026-05-13T10:30:00Z", "source": "chat", "text": "The Library seats 14 and has a projector, which Platform needs for diagrams."}
+{"id": "evt_demo_057", "occurred_at": "2026-05-13T12:00:00Z", "source": "chat", "text": "Ivan asked if the Data team could share the Library with Platform. Platform said yes for the morning."}
+{"id": "evt_demo_058", "occurred_at": "2026-05-13T15:20:00Z", "source": "booking", "text": "Room 304 on RES-DATA cancelled because the team decided to share rooms."}
+{"id": "evt_demo_059", "occurred_at": "2026-05-14T09:00:00Z", "source": "booking", "text": "Bus hire from Tidewater Coaches booked, paid 310 dollars."}
+{"id": "evt_demo_060", "occurred_at": "2026-05-14T09:30:00Z", "source": "chat", "text": "The Tidewater bus seats 16 and leaves the Larkspur office at 10 am on June 18."}
+{"id": "evt_demo_061", "occurred_at": "2026-05-14T11:00:00Z", "source": "chat", "text": "Priya: please send dietary needs by May 20."}
+{"id": "evt_demo_062", "occurred_at": "2026-05-14T14:00:00Z", "source": "chat", "text": "Someone suggested the Harborview Hotel in the city as a backup venue. Not needed."}
+{"id": "evt_demo_063", "occurred_at": "2026-05-15T09:00:00Z", "source": "email", "text": "Brightlight AV quote for a portable screen and microphones: 260 dollars."}
+{"id": "evt_demo_064", "occurred_at": "2026-05-15T10:00:00Z", "source": "finance", "text": "Paid Brightlight AV rental: 260 dollars."}
+{"id": "evt_demo_065", "occurred_at": "2026-05-15T11:15:00Z", "source": "chat", "text": "Ken asked if we can do a sunrise walk on June 19. Optional, meet in the lobby at 6."}
+{"id": "evt_demo_066", "occurred_at": "2026-05-15T14:30:00Z", "source": "chat", "text": "Team photo will be taken on the terrace on June 19 at 5 pm."}
+{"id": "evt_demo_067", "occurred_at": "2026-05-16T10:00:00Z", "source": "email", "text": "Saltmarsh Inn reminder: rooms can be cancelled for free up to 14 days before arrival."}
+{"id": "evt_demo_068", "occurred_at": "2026-05-16T11:20:00Z", "source": "chat", "text": "Omar asked if partners can join for dinner. Policy says the offsite is employees only."}
+{"id": "evt_demo_069", "occurred_at": "2026-05-16T15:00:00Z", "source": "chat", "text": "Ruth is vegetarian."}
+{"id": "evt_demo_070", "occurred_at": "2026-05-17T09:40:00Z", "source": "chat", "text": "The Library has a projector, so the Brightlight AV rental is not needed after all."}
+{"id": "evt_demo_071", "occurred_at": "2026-05-17T10:00:00Z", "source": "finance", "text": "The Brightlight AV payment of 260 dollars was reversed; Brightlight refunded it in full."}
+{"id": "evt_demo_072", "occurred_at": "2026-05-17T13:00:00Z", "source": "chat", "text": "Sofia shared a playlist for the bus ride."}
+{"id": "evt_demo_073", "occurred_at": "2026-05-18T09:00:00Z", "source": "finance", "text": "Paid the Saltmarsh Inn balance for the rooms: 1500 dollars."}
+{"id": "evt_demo_074", "occurred_at": "2026-05-18T09:20:00Z", "source": "chat", "text": "Finance notes that spend is now above the original 2500 dollar budget."}
+{"id": "evt_demo_075", "occurred_at": "2026-05-18T10:00:00Z", "source": "email", "text": "Priya asked the VP of Operations for a budget increase."}
+{"id": "evt_demo_076", "occurred_at": "2026-05-18T14:45:00Z", "source": "chat", "text": "Mei asked if there will be coffee in the Library. The inn provides it all day."}
+{"id": "evt_demo_077", "occurred_at": "2026-05-19T09:30:00Z", "source": "email", "text": "Sales cannot attend: the quarterly client summit moved to June 19."}
+{"id": "evt_demo_078", "occurred_at": "2026-05-19T09:45:00Z", "source": "booking", "text": "Reservation RES-SALES cancelled in full; rooms 401, 402 and 403 released."}
+{"id": "evt_demo_079", "occurred_at": "2026-05-19T09:50:00Z", "source": "chat", "text": "Grace Kim and Diego Alvarez will no longer attend the offsite."}
+{"id": "evt_demo_080", "occurred_at": "2026-05-19T11:00:00Z", "source": "chat", "text": "The reading nook booking for Sales calls is no longer needed."}
+{"id": "evt_demo_081", "occurred_at": "2026-05-20T10:00:00Z", "source": "finance", "text": "The VP of Operations approved a budget increase: the offsite budget is now 4000 dollars."}
+{"id": "evt_demo_082", "occurred_at": "2026-05-20T10:30:00Z", "source": "chat", "text": "Priya: dietary list is closed. Thanks everyone."}
+{"id": "evt_demo_083", "occurred_at": "2026-05-20T15:00:00Z", "source": "chat", "text": "Ivan Petrov is vegetarian."}
+{"id": "evt_demo_084", "occurred_at": "2026-05-20T16:00:00Z", "source": "chat", "text": "Kite & Kayak offer declined; we will do the coastal hike instead."}
+{"id": "evt_demo_085", "occurred_at": "2026-05-21T09:00:00Z", "source": "chat", "text": "Coastal hike on June 20 is about 6 km and starts at 9 am from the inn."}
+{"id": "evt_demo_086", "occurred_at": "2026-05-21T10:30:00Z", "source": "chat", "text": "Jae Moon asked about the dress code. Casual."}
+{"id": "evt_demo_087", "occurred_at": "2026-05-21T13:00:00Z", "source": "chat", "text": "Ken will bring a projector adapter for the Library."}
+{"id": "evt_demo_088", "occurred_at": "2026-05-22T09:00:00Z", "source": "email", "text": "Saltmarsh Inn confirmed check-in from 3 pm on June 18 and check-out by 11 am on June 20."}
+{"id": "evt_demo_089", "occurred_at": "2026-05-22T11:00:00Z", "source": "chat", "text": "Ana wants to start the Platform workshop at 9:30 instead of 9."}
+{"id": "evt_demo_090", "occurred_at": "2026-05-22T11:05:00Z", "source": "chat", "text": "Platform workshop on June 19 now starts at 9:30 in the Library."}
+{"id": "evt_demo_091", "occurred_at": "2026-05-22T15:00:00Z", "source": "chat", "text": "Tom asked if the hike is suitable for beginners. Yes, it is flat."}
+{"id": "evt_demo_092", "occurred_at": "2026-05-23T10:00:00Z", "source": "chat", "text": "Lena is preparing a short talk on accessibility for the Design critique."}
+{"id": "evt_demo_093", "occurred_at": "2026-05-23T12:00:00Z", "source": "chat", "text": "Someone asked about the 2024 picnic budget; it was 900 dollars, archived, not relevant."}
+{"id": "evt_demo_094", "occurred_at": "2026-05-24T09:30:00Z", "source": "chat", "text": "Omar will run a sketching session after lunch on June 19 in the Garden Room."}
+{"id": "evt_demo_095", "occurred_at": "2026-05-24T16:00:00Z", "source": "chat", "text": "Mei is bringing board games for the evening."}
+{"id": "evt_demo_096", "occurred_at": "2026-05-25T10:00:00Z", "source": "email", "text": "Tidewater Coaches confirmed the driver for June 18 and June 20."}
+{"id": "evt_demo_097", "occurred_at": "2026-05-25T11:00:00Z", "source": "chat", "text": "Return bus leaves the inn at noon on June 20."}
+{"id": "evt_demo_098", "occurred_at": "2026-05-26T09:00:00Z", "source": "chat", "text": "Ruth Okafor asked to move from room 103 to room 101 to share with Ana; the hotel kept both rooms on RES-PLAT."}
+{"id": "evt_demo_099", "occurred_at": "2026-05-26T14:00:00Z", "source": "chat", "text": "Ivan will present the data platform roadmap in the Library on the morning of June 19."}
+{"id": "evt_demo_100", "occurred_at": "2026-05-27T10:00:00Z", "source": "email", "text": "Fennel & Fig confirmed lunch delivery at 12:30 on June 19 and June 20."}
+{"id": "evt_demo_101", "occurred_at": "2026-05-27T15:30:00Z", "source": "chat", "text": "Sofia asked for a vegetarian breakfast option; the inn always has one."}
+{"id": "evt_demo_102", "occurred_at": "2026-05-28T10:00:00Z", "source": "chat", "text": "Weather update: light rain possible on June 20, bring a jacket for the hike."}
+{"id": "evt_demo_103", "occurred_at": "2026-05-29T11:00:00Z", "source": "chat", "text": "Tom asked whether the bus has space for bikes. It does not."}
+{"id": "evt_demo_104", "occurred_at": "2026-05-29T16:00:00Z", "source": "chat", "text": "Design critique moved from the Garden Room to the terrace if the weather is good."}
+{"id": "evt_demo_105", "occurred_at": "2026-05-30T09:00:00Z", "source": "chat", "text": "Ana confirmed the Platform workshop agenda: service boundaries, on-call, and the migration plan."}
+{"id": "evt_demo_106", "occurred_at": "2026-06-01T09:00:00Z", "source": "chat", "text": "Ken Ito will drive separately and arrive on June 18 at 5 pm."}
+{"id": "evt_demo_107", "occurred_at": "2026-06-01T10:00:00Z", "source": "chat", "text": "Ken still needs his room on RES-PLAT."}
+{"id": "evt_demo_108", "occurred_at": "2026-06-01T11:00:00Z", "source": "chat", "text": "Jae Moon is excited for the first offsite."}
+{"id": "evt_demo_109", "occurred_at": "2026-06-02T09:00:00Z", "source": "chat", "text": "Lena reminded Fennel & Fig about her nut allergy; they confirmed a nut-free lunch."}
+{"id": "evt_demo_110", "occurred_at": "2026-06-02T13:00:00Z", "source": "chat", "text": "The terrace can seat 20 people for the team photo."}
+{"id": "evt_demo_111", "occurred_at": "2026-06-03T09:30:00Z", "source": "chat", "text": "Priya: no more bookings are planned; the budget stays at 4000 dollars."}
+{"id": "evt_demo_112", "occurred_at": "2026-06-03T10:00:00Z", "source": "chat", "text": "Omar asked for a flip chart in the Garden Room; the inn will provide one."}
+{"id": "evt_demo_113", "occurred_at": "2026-06-04T09:00:00Z", "source": "chat", "text": "Data team will also use the Library in the afternoon of June 19 after Platform."}
+{"id": "evt_demo_114", "occurred_at": "2026-06-04T15:00:00Z", "source": "chat", "text": "Mei confirmed she is still vegetarian, nothing changed."}
+{"id": "evt_demo_115", "occurred_at": "2026-06-05T09:00:00Z", "source": "chat", "text": "Ivan asked if there is wifi in the rooms. Yes, free."}
+{"id": "evt_demo_116", "occurred_at": "2026-06-05T11:00:00Z", "source": "chat", "text": "Diego from Sales wished everyone a good offsite."}
+{"id": "evt_demo_117", "occurred_at": "2026-06-06T10:00:00Z", "source": "chat", "text": "Ruth will bring the Platform team's printed diagrams."}
+{"id": "evt_demo_118", "occurred_at": "2026-06-06T16:00:00Z", "source": "chat", "text": "The inn's restaurant can host dinner on June 18 at 7 pm for 10 people."}
+{"id": "evt_demo_119", "occurred_at": "2026-06-07T09:00:00Z", "source": "chat", "text": "Dinner on June 18 is included in the room rate; no extra payment needed."}
+{"id": "evt_demo_120", "occurred_at": "2026-06-07T12:00:00Z", "source": "chat", "text": "Tom Becker asked for a vegan dinner; the restaurant confirmed."}
+{"id": "evt_demo_121", "occurred_at": "2026-06-08T09:00:00Z", "source": "chat", "text": "Priya will send the final itinerary on June 15."}
+{"id": "evt_demo_122", "occurred_at": "2026-06-08T10:00:00Z", "source": "chat", "text": "Sofia Rossi will lead the morning stretch on June 20."}
+{"id": "evt_demo_123", "occurred_at": "2026-06-09T09:00:00Z", "source": "chat", "text": "Ana Lopes asked whether the Library can stay set up overnight. Yes."}
+{"id": "evt_demo_124", "occurred_at": "2026-06-09T14:00:00Z", "source": "chat", "text": "Jae Moon will share a room plan with the design team later; no booking change."}
+{"id": "evt_demo_125", "occurred_at": "2026-06-10T09:00:00Z", "source": "chat", "text": "The Garden Room is now free on the morning of June 19 since Platform moved to the Library."}
+{"id": "evt_demo_126", "occurred_at": "2026-06-10T11:00:00Z", "source": "chat", "text": "Weather forecast still mild; rain chance on June 20 is 40 percent."}
+{"id": "evt_demo_127", "occurred_at": "2026-06-11T09:00:00Z", "source": "chat", "text": "Ivan Petrov will bring the projector remote."}
+{"id": "evt_demo_128", "occurred_at": "2026-06-12T09:00:00Z", "source": "chat", "text": "The inn's spa is open to guests at their own cost."}
+{"id": "evt_demo_129", "occurred_at": "2026-06-12T13:00:00Z", "source": "chat", "text": "No change to catering since the vegan mains were confirmed."}
+{"id": "evt_demo_130", "occurred_at": "2026-06-13T09:00:00Z", "source": "chat", "text": "Omar will take the team photo with a tripod."}
+{"id": "evt_demo_131", "occurred_at": "2026-06-13T10:00:00Z", "source": "chat", "text": "Ken confirmed the projector adapter works with the Library projector."}
+{"id": "evt_demo_132", "occurred_at": "2026-06-14T09:00:00Z", "source": "chat", "text": "Lena's talk is scheduled for 3 pm on June 19."}
+{"id": "evt_demo_133", "occurred_at": "2026-06-14T12:00:00Z", "source": "chat", "text": "Mei and Ivan will run a short data quiz after dinner on June 19."}
+{"id": "evt_demo_134", "occurred_at": "2026-06-15T09:00:00Z", "source": "email", "text": "Priya sent the final itinerary to all attendees."}

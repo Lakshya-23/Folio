@@ -39,3 +39,40 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# rust
+/target/
+
+# folio local state (replay cache, demo working copy, models, scratch stores)
+/.folio/
+/traces/
+*.scratch.rl
+.fastembed_cache/
+
+# MemDerive benchmark data — never commit
+/bench/memderive/data/
+/bench/memderive/framework/
+/bench/memderive/adapter/.venv/
+/bench/memderive/runs/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# AI assistant working files (not part of the project)
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/SPEC.md
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+
+# markdown: only the README and the demo's documents are part of the repo
+*.md
+!/README.md
+!/demo/corpus/*.md
