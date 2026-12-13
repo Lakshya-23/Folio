@@ -195,19 +195,5 @@ and response text is not recorded unless you turn it on in Setup › Models and 
   next-themes, concurrently.
 - Storage: [Relate](https://relatedb.ai). Benchmark: DeriveMem and DerivEval (not included), uv.
 
-## AI assistance
-Folio was built with AI assistance: Claude Code wrote much of the code and documentation under the author's
-direction.
 
-## Providers
-Folio supports three providers through genai: **Google Gemini**, **OpenAI** and **Anthropic**. No model names are
-built into the code: pick a provider and model per role in Setup › Models and limits (the "List models" button asks the provider which
-models your key can use), and put that provider's key in `.env` (`GEMINI_API_KEY`, `OPENAI_API_KEY`,
-`ANTHROPIC_API_KEY`). Tested with the Gemini free tier; OpenAI and Anthropic are supported but untested.
 
-## Limitations
-- The benchmark is a sample (one world, 40 questions), not the full MemDerive benchmark.
-- No parallel attempts: one run of the agent per task, without voting across attempts.
-- Tested with a single provider (Gemini free tier); OpenAI and Anthropic are untested.
-- No real test suite: only a handful of smoke tests (graph, Derive, replay cache, memory); the rest was checked by
-  hand through the website and the CLI.
